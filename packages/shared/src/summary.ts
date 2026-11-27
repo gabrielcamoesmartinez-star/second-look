@@ -3,6 +3,7 @@
  * the structured results only. The validator rejects the wrong shape and any
  * number that doesn't appear in the input.
  */
+import { z } from 'zod';
 import { checkById, type CheckResult } from './checks.ts';
 import type { RankedFix } from './fixes.ts';
 import type { ScoreOutput } from './scoring.ts';
@@ -31,12 +32,13 @@ export function summaryFacts(input: SummaryInput): Record<string, unknown> {
 }
 
 export const SUMMARY_SYSTEM_PROMPT = `You write a short summary of a website audit for the owner of a small local business. They are not technical.
-Write exactly 3 short paragraphs. Separate them with a blank line (two newline characters):
+Write exactly 3 short paragraphs:
 1. How the site does overall at turning visitors into enquiries, in plain words.
 2. The most important problems found.
 3. What to do first, using the top fixes.
+Reply with only a JSON object: {"paragraphs": ["first paragraph", "second paragraph", "third paragraph"]}
 Use ONLY the facts provided. Do not add facts, numbers, percentages, prices or claims that are not in them. You may mention the overall score as given.
-No headings, no bullet points, no greetings, no sign-off. Plain text only.`;
+No headings, no bullet points, no greetings, no sign-off, no markdown inside the paragraphs.`;
 
 export function buildSummaryUserText(input: SummaryInput): string {
   return `FACTS:\n${JSON.stringify(summaryFacts(input), null, 2)}`;
@@ -47,12 +49,26 @@ function numbersIn(s: string): string[] {
   return s.match(/\d+(?:[.,]\d+)?/g) ?? [];
 }
 
+const SummaryJson = z.object({ paragraphs: z.array(z.string()) });
+
+/** Paragraphs from the model's JSON reply, or (fallback) from plain text split on line breaks. */
+function paragraphsOf(text: string): string[] {
+  const raw = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try {
+    const parsed = SummaryJson.safeParse(JSON.parse(raw));
+    if (parsed.success) return parsed.data.paragraphs.map((p) => p.trim()).filter(Boolean);
+  } catch {
+    /* not JSON: fall through */
+  }
+  const clean = raw.replace(/\r\n/g, '\n');
+  const byBlank = clean.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return byBlank.length === 3 ? byBlank : clean.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+}
+
 export function validateSummary(text: string, input: SummaryInput): { ok: true; value: string } | { ok: false; error: string } {
-  const clean = text.trim().replace(/\r\n/g, '\n');
-  let paragraphs = clean.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  // Models often separate paragraphs with a single newline; accept that layout too.
-  if (paragraphs.length !== 3) paragraphs = clean.split(/\n+/).map((p) => p.trim()).filter(Boolean);
-  if (paragraphs.length !== 3) return { ok: false, error: `Write exactly 3 paragraphs separated by blank lines (got ${paragraphs.length}).` };
+  const paragraphs = paragraphsOf(text);
+  const clean = paragraphs.join('\n\n');
+  if (paragraphs.length !== 3) return { ok: false, error: `Reply with JSON {"paragraphs": [...]} holding exactly 3 paragraphs (got ${paragraphs.length}).` };
   if (paragraphs.some((p) => p.length > SUMMARY_MAX_PARAGRAPH_CHARS)) return { ok: false, error: `Keep each paragraph under ${SUMMARY_MAX_PARAGRAPH_CHARS} characters.` };
   if (clean.split(/\s+/).length > SUMMARY_MAX_WORDS) return { ok: false, error: `Keep it under ${SUMMARY_MAX_WORDS} words.` };
   if (/^\s*[-*#•]/m.test(clean)) return { ok: false, error: 'No bullet points or headings.' };
