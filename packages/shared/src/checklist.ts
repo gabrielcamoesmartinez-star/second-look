@@ -71,8 +71,10 @@ export function runRuleChecks(page: PageFacts): RuleFindings {
     evidence: telTop
       ? `Tap-to-call link "${telTop.text || 'tel:'}" at ${Math.round(telTop.rect.y)}px.`
       : telBelow
-        ? `A tap-to-call link exists ("${telBelow.text}") but only at ${Math.round(telBelow.rect.y)}px, below the first screen (${FOLD}px).`
-        : 'No tap-to-call (tel:) link on the page.',
+        ? telBelow.rect.y >= FOLD
+          ? `A tap-to-call link exists ("${telBelow.text}") but only at ${Math.round(telBelow.rect.y)}px, below the first screen (${FOLD}px).`
+          : `A tap-to-call link exists ("${telBelow.text}") but it isn't on the first screen (it sits beside the screen, e.g. inside a closed menu).`
+        : 'No tap-to-call link that a visitor can see on the page.',
     evidence_selector: (telTop ?? telBelow)?.selector ?? null,
     box: boxFor(telTop),
   };

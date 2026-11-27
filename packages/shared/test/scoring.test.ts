@@ -104,6 +104,13 @@ describe('validateSummary', () => {
     const single = ok.replace(/\n\n/g, '\n');
     expect(validateSummary(single, input)).toEqual({ ok: true, value: ok });
   });
+  it('accepts the JSON reply format and checks numbers inside it', () => {
+    const paras = ok.split('\n\n');
+    expect(validateSummary(JSON.stringify({ paragraphs: paras }), input)).toEqual({ ok: true, value: ok });
+    expect(validateSummary('```json\n' + JSON.stringify({ paragraphs: paras }) + '\n```', input).ok).toBe(true);
+    expect(validateSummary(JSON.stringify({ paragraphs: ['Up 25% soon.', 'b', 'c'] }), input)).toMatchObject({ ok: false, error: expect.stringMatching(/25/) });
+    expect(validateSummary(JSON.stringify({ paragraphs: ['one block only'] }), input)).toMatchObject({ ok: false, error: expect.stringMatching(/exactly 3/) });
+  });
   it('rejects the wrong number of paragraphs', () => {
     expect(validateSummary('One paragraph only.', input)).toMatchObject({ ok: false, error: expect.stringMatching(/exactly 3/) });
   });

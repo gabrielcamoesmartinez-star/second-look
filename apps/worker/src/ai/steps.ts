@@ -38,7 +38,7 @@ async function askWithRetry<T>(
     usage.calls += 1;
     const v = validate(reply.text);
     if (v.ok) return { ok: true, value: v.value, retried: attempt > 1 };
-    if (attempt === 2) return { ok: false, error: v.error };
+    if (attempt === 2) return { ok: false, error: `${v.error} Reply began: ${JSON.stringify(reply.text.slice(0, 120))}` };
     messages.push({ role: 'assistant', content: reply.text || '(empty)' }, { role: 'user', content: `${v.error}\nReply again with only the corrected JSON.` });
   }
   return { ok: false, error: 'unreachable' };

@@ -72,6 +72,9 @@ describe('rule checks', () => {
     const f = runRuleChecks(badPage);
     expect(f.results.tap_to_call_first_screen).toMatchObject({ result: 'fail', box: null });
     expect(f.results.tap_to_call_first_screen?.evidence).toMatch(/below the first screen/);
+    const offCanvas = runRuleChecks({ ...badPage, candidates: [cand({ id: 'c1', kind: 'tel', text: '+351 210', rect: { x: 400, y: 600, width: 100, height: 30 } })] });
+    expect(offCanvas.results.tap_to_call_first_screen?.evidence).toMatch(/closed menu/);
+    expect(offCanvas.results.tap_to_call_first_screen?.evidence).not.toMatch(/below/);
     expect(f.results.short_contact_form?.result).toBe('fail');
     expect(f.results.short_contact_form?.box).not.toBeNull();
     expect(f.results.local_business_schema?.result).toBe('fail');

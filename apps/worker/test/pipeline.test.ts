@@ -151,7 +151,9 @@ function userText(req: AiRequest): string {
 function defaultReply(req: AiRequest): string {
   if (req.system.includes('summary')) {
     const score = /"overall_score_out_of_100": (\d+|null)/.exec(userText(req))?.[1];
-    return `Your website scores ${score} out of 100 for turning visitors into enquiries.\n\nThe main problems are listed in the fixes below.\n\nStart with the first fix.`;
+    return JSON.stringify({
+      paragraphs: [`Your website scores ${score} out of 100 for turning visitors into enquiries.`, 'The main problems are listed in the fixes below.', 'Start with the first fix.'],
+    });
   }
   const booking = /^(c\d+) \| (?:booking|contact) \| first screen/m.exec(userText(req))?.[1] ?? null;
   return JSON.stringify(
@@ -368,7 +370,7 @@ describe('checklist, scoring and summary', () => {
   }, 30_000);
 
   it('a summary with invented numbers is rejected twice and not shown', async () => {
-    const fake = () => 'You could get 37% more calls.\n\nSecond.\n\nThird.';
+    const fake = () => JSON.stringify({ paragraphs: ['You could get 37% more calls.', 'Second.', 'Third.'] });
     const ai = fakeAi([(req) => defaultReply(req), fake, fake]);
     const { store, record } = await audit(`http://${hosts.good}/`, okPsi, { ai });
     expect(store.steps.get('summary')).toMatchObject({ status: 'failed', error_code: 'summary_invalid' });
