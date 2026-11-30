@@ -96,6 +96,9 @@ async function guardedContext(
         signal,
       });
       budget -= res.body.length;
+      if (!isMainDoc && res.status >= 400 && failed.length < 50) {
+        failed.push({ url: req.url().slice(0, 200), reason: `HTTP ${res.status} (${res.headers['content-type'] ?? 'no content-type'})` });
+      }
       const location = res.headers['location'];
       if (isMainDoc && res.status >= 300 && res.status < 400 && location) {
         pendingRedirect = new URL(location, req.url()).toString();
@@ -142,6 +145,10 @@ export async function capturePage(
   );
   try {
     const page = await context.newPage();
+    // Anything the browser itself reports as failed (including requests that never reached our handler).
+    page.on('requestfailed', (r) => {
+      if (failedResources().length < 50) failedResources().push({ url: r.url().slice(0, 200), reason: `browser: ${r.failure()?.errorText ?? 'failed'}` });
+    });
     const onAbort = () => void context.close();
     deps.signal?.addEventListener('abort', onAbort, { once: true });
 
