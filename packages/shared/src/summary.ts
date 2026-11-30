@@ -9,8 +9,11 @@ import type { RankedFix } from './fixes.ts';
 import type { ScoreOutput } from './scoring.ts';
 import { CATEGORY_LABELS } from './scoring.ts';
 
-export const SUMMARY_MAX_PARAGRAPH_CHARS = 450;
-export const SUMMARY_MAX_WORDS = 200;
+/** What the prompt asks for. */
+export const SUMMARY_TARGET_PARAGRAPH_CHARS = 400;
+/** What the validator accepts (some margin over the target). */
+export const SUMMARY_MAX_PARAGRAPH_CHARS = 600;
+export const SUMMARY_MAX_WORDS = 280;
 
 export interface SummaryInput {
   url: string;
@@ -32,7 +35,7 @@ export function summaryFacts(input: SummaryInput): Record<string, unknown> {
 }
 
 export const SUMMARY_SYSTEM_PROMPT = `You write a short summary of a website audit for the owner of a small local business. They are not technical.
-Write exactly 3 short paragraphs:
+Write exactly 3 short paragraphs. Each paragraph: at most 3 sentences and under ${SUMMARY_TARGET_PARAGRAPH_CHARS} characters.
 1. How the site does overall at turning visitors into enquiries, in plain words.
 2. The most important problems found.
 3. What to do first, using the top fixes.
@@ -69,7 +72,10 @@ export function validateSummary(text: string, input: SummaryInput): { ok: true; 
   const paragraphs = paragraphsOf(text);
   const clean = paragraphs.join('\n\n');
   if (paragraphs.length !== 3) return { ok: false, error: `Reply with JSON {"paragraphs": [...]} holding exactly 3 paragraphs (got ${paragraphs.length}).` };
-  if (paragraphs.some((p) => p.length > SUMMARY_MAX_PARAGRAPH_CHARS)) return { ok: false, error: `Keep each paragraph under ${SUMMARY_MAX_PARAGRAPH_CHARS} characters.` };
+  const lengths = paragraphs.map((p) => p.length);
+  if (lengths.some((n) => n > SUMMARY_MAX_PARAGRAPH_CHARS)) {
+    return { ok: false, error: `Paragraphs are too long (${lengths.join(', ')} characters). Keep each under ${SUMMARY_TARGET_PARAGRAPH_CHARS} characters, at most 3 sentences.` };
+  }
   if (clean.split(/\s+/).length > SUMMARY_MAX_WORDS) return { ok: false, error: `Keep it under ${SUMMARY_MAX_WORDS} words.` };
   if (/^\s*[-*#•]/m.test(clean)) return { ok: false, error: 'No bullet points or headings.' };
   const allowed = new Set(numbersIn(JSON.stringify(summaryFacts(input))));
