@@ -48,11 +48,12 @@ beforeAll(async () => {
   hosts.bad = await serve(html(badHtml));
   hosts.gzip = await serve((req, res) => {
     if (req.url === '/robots.txt') return void res.writeHead(404).end();
+    if (req.url === '/blocked.svg') return void res.writeHead(403, { 'content-type': 'text/html' }).end('<h1>Forbidden</h1>');
     if (req.url === '/style.css') {
       return void res.writeHead(200, { 'content-type': 'text/css', 'content-encoding': 'br' }).end(brotliCompressSync(Buffer.from('#gz{width:123px;height:45px;display:block}')));
     }
     res.writeHead(200, { 'content-type': 'text/html', 'content-encoding': 'gzip' }).end(
-      gzipSync(Buffer.from('<!doctype html><html lang="en"><head><link rel="stylesheet" href="/style.css"><title>Compressed page test</title></head><body><a id="gz" href="tel:+351210000000">Call</a></body></html>')),
+      gzipSync(Buffer.from('<!doctype html><html lang="en"><head><link rel="stylesheet" href="/style.css"><title>Compressed page test</title></head><body><a id="gz" href="tel:+351210000000">Call</a><img src="/blocked.svg" alt=""></body></html>')),
     );
   });
   hosts.overlay = await serve(
@@ -299,6 +300,13 @@ describe('compressed responses', () => {
     const tel = (JSON.parse(blobs.files.get('u1/a1/candidates.json')!.toString()) as Array<{ kind: string; rect: { width: number; height: number } }>).find((c) => c.kind === 'tel');
     // The CSS only applies if it was decoded: it sizes the link to 123×45.
     expect(tel?.rect).toMatchObject({ width: 123, height: 45 });
+  }, 30_000);
+
+  it('records sub-resources the server refused (e.g. a 403 for our bot), for diagnosis', async () => {
+    const browserForTest = browser;
+    const { capturePage } = await import('../src/pipeline/capture.ts');
+    const c = await capturePage(browserForTest, `http://${hosts.gzip}/`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
+    expect(c.failedResources).toContainEqual({ url: `http://${hosts.gzip}/blocked.svg`, reason: 'HTTP 403 (text/html)' });
   }, 30_000);
 });
 
