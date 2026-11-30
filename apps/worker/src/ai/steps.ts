@@ -38,8 +38,18 @@ async function askWithRetry<T>(
     usage.calls += 1;
     const v = validate(reply.text);
     if (v.ok) return { ok: true, value: v.value, retried: attempt > 1 };
-    if (attempt === 2) return { ok: false, error: `${v.error} Reply began: ${JSON.stringify(reply.text.slice(0, 120))}` };
-    messages.push({ role: 'assistant', content: reply.text || '(empty)' }, { role: 'user', content: `${v.error}\nReply again with only the corrected JSON.` });
+    const why = reply.text.trim() === '' ? ` The reply was empty (stop reason: ${reply.stopReason ?? 'unknown'}).` : '';
+    if (attempt === 2) {
+      return { ok: false, error: `${v.error}${why} Stop reason: ${reply.stopReason ?? 'unknown'}. Reply began: ${JSON.stringify(reply.text.slice(0, 120))}` };
+    }
+    // An empty assistant turn isn't allowed by the API, so retry fresh with the error added to the request.
+    if (reply.text.trim() === '') {
+      const first = messages[0]!;
+      const content = typeof first.content === 'string' ? `${first.content}\n\nYour previous reply was empty. Reply with only the JSON.` : first.content;
+      messages.splice(0, messages.length, { role: 'user', content });
+      continue;
+    }
+    messages.push({ role: 'assistant', content: reply.text }, { role: 'user', content: `${v.error}\nReply again with only the corrected JSON.` });
   }
   return { ok: false, error: 'unreachable' };
 }
@@ -70,7 +80,7 @@ export async function runAiSummary(
     ai,
     SUMMARY_SYSTEM_PROMPT,
     { role: 'user', content: buildSummaryUserText(input) },
-    600,
+    1200,
     (t) => validateSummary(t, input),
     usage,
     signal,

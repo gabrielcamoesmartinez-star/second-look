@@ -139,8 +139,8 @@ function fakeAi(script: Array<(req: AiRequest) => string> = []): AiClient & { re
     async complete(req) {
       requests.push(req);
       const scripted = script.shift();
-      if (scripted) return { text: scripted(req), inputTokens: 1000, outputTokens: 200 };
-      return { text: defaultReply(req), inputTokens: 1000, outputTokens: 200 };
+      if (scripted) return { text: scripted(req), stopReason: 'end_turn', inputTokens: 1000, outputTokens: 200 };
+      return { text: defaultReply(req), stopReason: 'end_turn', inputTokens: 1000, outputTokens: 200 };
     },
   };
 }
@@ -377,6 +377,15 @@ describe('checklist, scoring and summary', () => {
     expect(store.steps.get('summary')?.detail).toMatch(/37/);
     expect(record.summary).toBeNull();
     expect(record.status).toBe('partial');
+  }, 30_000);
+
+  it('an empty summary reply is retried as a fresh request; a long one is retried with the lengths', async () => {
+    const long = () => JSON.stringify({ paragraphs: ['x'.repeat(700), 'b', 'c'] });
+    const ai = fakeAi([(req) => defaultReply(req), () => '', long]);
+    const { store } = await audit(`http://${hosts.good}/`, okPsi, { ai });
+    expect(ai.requests[2]?.messages).toHaveLength(1); // fresh retry after the empty reply
+    expect(String(ai.requests[2]?.messages[0]?.content)).toMatch(/previous reply was empty/);
+    expect(store.steps.get('summary')?.detail).toMatch(/too long \(700, 1, 1 characters\)/);
   }, 30_000);
 
   it('no AI configured: audit still completes with rule checks (partial)', async () => {

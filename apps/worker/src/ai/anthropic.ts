@@ -22,6 +22,8 @@ export interface AiRequest {
 
 export interface AiReply {
   text: string;
+  /** Why the model stopped, e.g. "end_turn" or "max_tokens". */
+  stopReason: string | null;
   inputTokens: number;
   outputTokens: number;
 }
@@ -33,6 +35,7 @@ export interface AiClient {
 
 const ApiResponse = z.object({
   content: z.array(z.object({ type: z.string(), text: z.string().optional() })),
+  stop_reason: z.string().nullable().optional(),
   usage: z.object({ input_tokens: z.number().int(), output_tokens: z.number().int() }),
 });
 
@@ -69,6 +72,7 @@ export function createAnthropicClient(opts: { apiKey: string; model: string; fet
         const data = ApiResponse.parse(await res.json());
         return {
           text: data.content.filter((c) => c.type === 'text').map((c) => c.text ?? '').join(''),
+          stopReason: data.stop_reason ?? null,
           inputTokens: data.usage.input_tokens,
           outputTokens: data.usage.output_tokens,
         };

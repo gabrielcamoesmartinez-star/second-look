@@ -120,6 +120,9 @@ describe('validateSummary', () => {
   });
   it('rejects bullets and overly long text', () => {
     expect(validateSummary('- a\n\nb\n\nc', input).ok).toBe(false);
-    expect(validateSummary(`${'word '.repeat(150)}\n\nb\n\nc`, input).ok).toBe(false);
+    expect(validateSummary(`${'word '.repeat(300)}\n\nb\n\nc`, input).ok).toBe(false);
+    expect(validateSummary(JSON.stringify({ paragraphs: ['y'.repeat(650), 'b', 'c'] }), input)).toMatchObject({ ok: false, error: expect.stringMatching(/650, 1, 1 characters/) });
+    // ~500 characters (a real Haiku paragraph length) is accepted.
+    expect(validateSummary(JSON.stringify({ paragraphs: ['Your site does well. '.repeat(24).trim(), 'b', 'c'] }), input).ok).toBe(true);
   });
 });
