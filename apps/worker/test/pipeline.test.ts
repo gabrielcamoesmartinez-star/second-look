@@ -37,9 +37,10 @@ const html = (body: string): Handler => (req, res) => {
 };
 
 let browser: Browser;
-const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay' | 'gzip', string> = {
-  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '', gzip: '',
+const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay' | 'gzip' | 'throttle', string> = {
+  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '', gzip: '', throttle: '',
 };
+const throttleStats = { peak: 0, refused: 0 };
 const blockedRequests: string[] = [];
 let safeFetch: SafeFetch;
 
@@ -56,6 +57,31 @@ beforeAll(async () => {
       gzipSync(Buffer.from('<!doctype html><html lang="en"><head><link rel="stylesheet" href="/style.css"><title>Compressed page test</title></head><body><a id="gz" href="tel:+351210000000">Call</a><img src="/blocked.svg" alt=""></body></html>')),
     );
   });
+  // Rate-limited server: 429 if more than 4 requests are in flight, and on the first hit of each asset.
+  {
+    let inFlight = 0;
+    const seen = new Set<string>();
+    const assets = Array.from({ length: 12 }, (_, i) => `/a${i}.css`);
+    hosts.throttle = await serve((req, res) => {
+      if (req.url === '/robots.txt') return void res.writeHead(404).end();
+      if (req.url === '/') {
+        const links = assets.map((a) => `<link rel="stylesheet" href="${a}">`).join('');
+        return void res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en"><head>${links}<title>Throttle test page</title></head><body><a id="t" href="tel:+351210000000">Call</a></body></html>`);
+      }
+      inFlight += 1;
+      throttleStats.peak = Math.max(throttleStats.peak, inFlight);
+      setTimeout(() => {
+        inFlight -= 1;
+        if (inFlight >= 4 || !seen.has(req.url ?? '')) {
+          seen.add(req.url ?? '');
+          throttleStats.refused += 1;
+          return void res.writeHead(429, { 'retry-after': '0', 'content-type': 'text/html' }).end('slow down');
+        }
+        const css = req.url === '/a11.css' ? '#t{display:block;width:77px;height:33px}' : '';
+        res.writeHead(200, { 'content-type': 'text/css' }).end(css);
+      }, 30);
+    });
+  }
   hosts.overlay = await serve(
     html(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overlay test page</title></head><body style="margin:0">
       <a href="tel:+351210000000" style="display:block;padding:20px">Call us</a>
@@ -307,6 +333,16 @@ describe('compressed responses', () => {
     const { capturePage } = await import('../src/pipeline/capture.ts');
     const c = await capturePage(browserForTest, `http://${hosts.gzip}/`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
     expect(c.failedResources).toContainEqual({ url: `http://${hosts.gzip}/blocked.svg`, reason: 'HTTP 403 (text/html)' });
+  }, 30_000);
+});
+
+describe('politeness', () => {
+  it('keeps ≤4 requests in flight per host and retries 429s, so every asset loads', async () => {
+    const { blobs } = await audit(`http://${hosts.throttle}/`);
+    expect(throttleStats.peak).toBeLessThanOrEqual(4);
+    expect(throttleStats.refused).toBeGreaterThan(0); // the server did throttle us…
+    const tel = (JSON.parse(blobs.files.get('u1/a1/candidates.json')!.toString()) as Array<{ kind: string; rect: { width: number } }>).find((c) => c.kind === 'tel');
+    expect(tel?.rect.width).toBe(77); // …and the retried CSS still applied
   }, 30_000);
 });
 
