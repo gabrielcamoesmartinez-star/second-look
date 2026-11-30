@@ -87,8 +87,8 @@ export const CHECK_FIXES: Record<CheckId, FixTemplate> = {
 };
 
 export const SEO_FIXES: Record<string, FixTemplate> = {
-  title: { key: 'seo_title', title: 'Write a clear page title', why: 'The title is the headline in Google results. Include what you do and where.', impact: 'medium', effort: 1, category: 'local_visibility' },
-  meta_description: { key: 'seo_meta_description', title: 'Add a meta description', why: 'It is the text under your link in Google. A good one gets more clicks.', impact: 'low', effort: 1, category: 'local_visibility' },
+  title: { key: 'seo_title', title: 'Write a page title of 10–65 characters', why: 'The title is the headline in Google results. Include what you do and where, short enough not to be cut off.', impact: 'medium', effort: 1, category: 'local_visibility' },
+  meta_description: { key: 'seo_meta_description', title: 'Write a meta description of 50–160 characters', why: 'It is the text under your link in Google. Too short says little; too long gets cut off. A good one gets more clicks.', impact: 'low', effort: 1, category: 'local_visibility' },
   single_h1: { key: 'seo_single_h1', title: 'Use exactly one main heading (h1)', why: 'One clear h1 tells visitors and search engines what the page is about.', impact: 'low', effort: 1, category: 'local_visibility' },
   lang: { key: 'seo_lang', title: 'Set the page language', why: 'The lang attribute helps screen readers and search engines read the page correctly.', impact: 'low', effort: 1, category: 'accessibility' },
   phone_in_text: { key: 'seo_phone_in_text', title: 'Show your phone number as text', why: 'A visible number reassures visitors and helps search engines match you to your business listing.', impact: 'medium', effort: 1, category: 'local_visibility' },
