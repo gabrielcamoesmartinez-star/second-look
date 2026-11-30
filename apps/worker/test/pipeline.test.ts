@@ -320,8 +320,9 @@ describe('safeFetch direct', () => {
 
 describe('compressed responses', () => {
   it('decodes gzip HTML and brotli CSS even though we asked for identity', async () => {
-    const { outcome, blobs } = await audit(`http://${hosts.gzip}/`);
+    const { outcome, blobs, record } = await audit(`http://${hosts.gzip}/`);
     expect(outcome).not.toBe('failed');
+    expect(record.capture_refused_count).toBe(1); // /blocked.svg → 403, shown as a note on the report
     expect(blobs.files.get('u1/a1/page.html')!.toString()).toContain('Compressed page test');
     const tel = (JSON.parse(blobs.files.get('u1/a1/candidates.json')!.toString()) as Array<{ kind: string; rect: { width: number; height: number } }>).find((c) => c.kind === 'tel');
     // The CSS only applies if it was decoded: it sizes the link to 123×45.

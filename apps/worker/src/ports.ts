@@ -27,6 +27,7 @@ export interface AuditPatch {
   ai_input_tokens?: number;
   ai_output_tokens?: number;
   ai_cost_usd?: number;
+  capture_refused_count?: number;
 }
 
 export interface AuditRecord {

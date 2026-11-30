@@ -179,6 +179,13 @@ export function Report() {
               ) : (
                 <p className="mt-3 text-muted">No screenshot.</p>
               )}
+              {shot && (audit.capture_refused_count ?? 0) > 0 && (
+                <p className="mt-3 text-sm text-muted" role="note">
+                  This site's server refused {audit.capture_refused_count} of its own file
+                  {audit.capture_refused_count === 1 ? '' : 's'} while we loaded it (usually because it limits automated or rapid
+                  requests). Blank images in this screenshot are a gap in our capture, not necessarily what visitors see.
+                </p>
+              )}
               {failedWithBox.length > 0 && (
                 <ol className="mt-3 space-y-1 text-sm">
                   {failedWithBox.map((c, i) => (

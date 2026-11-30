@@ -61,11 +61,12 @@ export async function runAiChecklist(
   firstScreenPng: Buffer,
   usage: Usage,
   signal?: AbortSignal,
+  captureNote: string | null = null,
 ): Promise<{ ok: true; value: AiChecklistOutput; retried: boolean } | { ok: false; error: string }> {
   const ids = new Set(page.candidates.map((c) => c.id));
   const content: AiContent[] = [
     { type: 'image', source: { type: 'base64', media_type: 'image/png', data: firstScreenPng.toString('base64') } },
-    { type: 'text', text: buildChecklistUserText(page, findings) },
+    { type: 'text', text: buildChecklistUserText(page, findings, captureNote) },
   ];
   return askWithRetry(ai, CHECKLIST_SYSTEM_PROMPT, { role: 'user', content }, 1500, (t) => parseAiChecklist(t, ids), usage, signal);
 }
