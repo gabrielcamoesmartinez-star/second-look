@@ -4,7 +4,7 @@
  * screen over Realtime). Steps are idempotent: a re-run overwrites outputs.
  */
 import type { Browser } from 'playwright';
-import { buildFixes, type CategoryScores, computeScore, ERROR_COPY, normaliseUrl, type ErrorCode } from '@second-look/shared';
+import { buildFixes, captureNoteForAi, countSiteRefusals, type CategoryScores, computeScore, ERROR_COPY, normaliseUrl, type ErrorCode } from '@second-look/shared';
 import { mergeChecklist, runRuleChecks, type AiOutcome } from '@second-look/shared/checklist.ts';
 import { runSeoRules } from '@second-look/shared/seo.ts';
 import { costUsd, type AiClient, type Pricing } from '../ai/anthropic.ts';
@@ -100,8 +100,10 @@ export async function runAudit(auditId: string, deps: PipelineDeps): Promise<Pip
   if (capture.failedResources.length > 0) {
     log.warn('some page resources failed to load', { count: capture.failedResources.length, sample: capture.failedResources.slice(0, 10) });
   }
+  const refused = countSiteRefusals(capture.failedResources, capture.finalUrl);
   await store.updateAudit(auditId, {
     final_url: capture.finalUrl,
+    capture_refused_count: refused,
     screenshot_path: `${prefix}/mobile-first-screen.png`,
     html_path: `${prefix}/page.html`,
   });
@@ -166,7 +168,7 @@ export async function runAudit(auditId: string, deps: PipelineDeps): Promise<Pip
     checklistError = { code: 'ai_budget_reached', detail: `Daily AI budget of $${deps.dailyAiBudgetUsd.toFixed(2)} reached.` };
   } else {
     try {
-      const r = await runAiChecklist(deps.ai, page, findings, capture.firstScreenPng, usage, deps.signal);
+      const r = await runAiChecklist(deps.ai, page, findings, capture.firstScreenPng, usage, deps.signal, captureNoteForAi(refused));
       if (r.ok) {
         aiOutcome = { kind: 'answered', output: r.value };
         if (r.retried) log.warn('checklist AI output needed a retry');

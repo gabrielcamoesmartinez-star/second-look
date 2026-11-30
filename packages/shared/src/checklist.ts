@@ -156,7 +156,7 @@ Answer each question strictly from what you are given. Do not guess.
 For each check return: result ("pass" or "fail"), confidence (0 to 1: how sure you are from the evidence), evidence (a short quote or description of what you saw, max 200 characters), and evidence_element_id (the id of the candidate element that supports your answer, or null if none applies).
 Never invent element ids and never output coordinates. Reply with a single JSON object and nothing else.`;
 
-export function buildChecklistUserText(page: PageFacts, findings: RuleFindings): string {
+export function buildChecklistUserText(page: PageFacts, findings: RuleFindings, captureNote: string | null = null): string {
   const candidates = page.candidates
     .filter((c) => c.kind !== 'jsonld')
     .slice(0, 30)
@@ -177,7 +177,7 @@ ${questions}
 CANDIDATE ELEMENTS (id | kind | position | text):
 ${candidates || '(none found)'}
 
-${facts ? `FACTS FROM STRUCTURED DATA: ${facts}\n\n` : ''}DOM OUTLINE:
+${captureNote ? `${captureNote}\n\n` : ''}${facts ? `FACTS FROM STRUCTURED DATA: ${facts}\n\n` : ''}DOM OUTLINE:
 ${domOutline(page.html)}
 
 VISIBLE TEXT (trimmed):

@@ -99,6 +99,8 @@ export const AuditRow = z.object({
   ai_cost_usd: z.coerce.number().nullable(),
   created_at: z.string(),
   completed_at: z.string().nullable(),
+  /** Site's own files its server refused (401/403/429/503) during capture; null on older audits. */
+  capture_refused_count: z.number().int().nullable().optional(),
 });
 export type AuditRow = z.infer<typeof AuditRow>;
 
