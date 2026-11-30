@@ -97,6 +97,9 @@ export async function runAudit(auditId: string, deps: PipelineDeps): Promise<Pip
     deps.blobs.put(`${prefix}/visible-text.txt`, Buffer.from(capture.visibleText, 'utf8'), 'text/plain; charset=utf-8'),
     deps.blobs.put(`${prefix}/candidates.json`, Buffer.from(JSON.stringify(capture.candidates), 'utf8'), 'application/json'),
   ]);
+  if (capture.failedResources.length > 0) {
+    log.warn('some page resources failed to load', { count: capture.failedResources.length, sample: capture.failedResources.slice(0, 10) });
+  }
   await store.updateAudit(auditId, {
     final_url: capture.finalUrl,
     screenshot_path: `${prefix}/mobile-first-screen.png`,
