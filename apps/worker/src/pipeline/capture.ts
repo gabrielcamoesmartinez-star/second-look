@@ -23,6 +23,8 @@ export interface Capture {
   desktopPng: Buffer | null;
   candidates: Candidate[];
   pageHeight: number;
+  /** Sub-resources the page asked for that we couldn't load (first 50), for diagnosis. */
+  failedResources: Array<{ url: string; reason: string }>;
 }
 
 /** Launch flags: a dead proxy with no loopback bypass, so the browser has no network of its own. */
@@ -50,7 +52,12 @@ async function guardedContext(
   mobile: boolean,
   signal: AbortSignal | undefined,
   navTimeoutMs: number,
-): Promise<{ context: BrowserContext; mainError: () => FetchError | null; takeRedirect: () => string | null }> {
+): Promise<{
+  context: BrowserContext;
+  mainError: () => FetchError | null;
+  takeRedirect: () => string | null;
+  failedResources: () => Array<{ url: string; reason: string }>;
+}> {
   const context = await browser.newContext({
     viewport: mobile ? MOBILE_VIEWPORT : DESKTOP_VIEWPORT,
     isMobile: mobile,
@@ -64,6 +71,7 @@ async function guardedContext(
   let mainError: FetchError | null = null;
   let pendingRedirect: string | null = null;
   let budget = TOTAL_PAGE_BUDGET_BYTES;
+  const failed: Array<{ url: string; reason: string }> = [];
 
   await context.route('**/*', async (route: Route) => {
     const req = route.request();
@@ -100,6 +108,7 @@ async function guardedContext(
       return route.fulfill({ status: res.status, headers: out, body: res.body });
     } catch (e) {
       if (isMainDoc) mainError = e instanceof FetchError ? e : new FetchError('fetch_failed', String(e));
+      else if (failed.length < 50) failed.push({ url: req.url().slice(0, 200), reason: e instanceof FetchError ? `${e.code}: ${e.message}` : String(e) });
       return route.abort(e instanceof FetchError && e.code === 'fetch_timeout' ? 'timedout' : 'blockedbyclient');
     }
   });
@@ -108,6 +117,7 @@ async function guardedContext(
   return {
     context,
     mainError: () => mainError,
+    failedResources: () => failed,
     takeRedirect: () => {
       const r = pendingRedirect;
       pendingRedirect = null;
@@ -122,7 +132,14 @@ export async function capturePage(
   deps: CaptureDeps,
 ): Promise<Capture> {
   const navTimeoutMs = deps.navTimeoutMs ?? NAV_TIMEOUT_MS;
-  const { context, mainError, takeRedirect } = await guardedContext(browser, deps.safeFetch, deps.userAgent, true, deps.signal, navTimeoutMs);
+  const { context, mainError, takeRedirect, failedResources } = await guardedContext(
+    browser,
+    deps.safeFetch,
+    deps.userAgent,
+    true,
+    deps.signal,
+    navTimeoutMs,
+  );
   try {
     const page = await context.newPage();
     const onAbort = () => void context.close();
@@ -174,7 +191,7 @@ export async function capturePage(
 
     const desktopPng = await captureDesktop(browser, finalUrl, deps).catch(() => null);
 
-    return { finalUrl, status, html, visibleText, firstScreenPng, fullPageJpeg, desktopPng, candidates, pageHeight };
+    return { finalUrl, status, html, visibleText, firstScreenPng, fullPageJpeg, desktopPng, candidates, pageHeight, failedResources: failedResources() };
   } finally {
     await context.close().catch(() => undefined);
   }

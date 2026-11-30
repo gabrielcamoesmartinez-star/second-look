@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { CheckResult, RankedFix, StepName } from '@second-look/shared';
@@ -36,8 +37,8 @@ const html = (body: string): Handler => (req, res) => {
 };
 
 let browser: Browser;
-const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay', string> = {
-  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '',
+const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay' | 'gzip', string> = {
+  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '', gzip: '',
 };
 const blockedRequests: string[] = [];
 let safeFetch: SafeFetch;
@@ -45,6 +46,15 @@ let safeFetch: SafeFetch;
 beforeAll(async () => {
   hosts.good = await serve(html(goodHtml));
   hosts.bad = await serve(html(badHtml));
+  hosts.gzip = await serve((req, res) => {
+    if (req.url === '/robots.txt') return void res.writeHead(404).end();
+    if (req.url === '/style.css') {
+      return void res.writeHead(200, { 'content-type': 'text/css', 'content-encoding': 'br' }).end(brotliCompressSync(Buffer.from('#gz{width:123px;height:45px;display:block}')));
+    }
+    res.writeHead(200, { 'content-type': 'text/html', 'content-encoding': 'gzip' }).end(
+      gzipSync(Buffer.from('<!doctype html><html lang="en"><head><link rel="stylesheet" href="/style.css"><title>Compressed page test</title></head><body><a id="gz" href="tel:+351210000000">Call</a></body></html>')),
+    );
+  });
   hosts.overlay = await serve(
     html(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overlay test page</title></head><body style="margin:0">
       <a href="tel:+351210000000" style="display:block;padding:20px">Call us</a>
@@ -279,6 +289,17 @@ describe('safeFetch direct', () => {
     const f = createSafeFetch({ resolve: async () => ['10.1.2.3'] });
     await expect(f('http://rebind.example/', { userAgent: 't', timeoutMs: 1000, maxBytes: 100 })).rejects.toMatchObject({ code: 'ssrf_blocked' });
   });
+});
+
+describe('compressed responses', () => {
+  it('decodes gzip HTML and brotli CSS even though we asked for identity', async () => {
+    const { outcome, blobs } = await audit(`http://${hosts.gzip}/`);
+    expect(outcome).not.toBe('failed');
+    expect(blobs.files.get('u1/a1/page.html')!.toString()).toContain('Compressed page test');
+    const tel = (JSON.parse(blobs.files.get('u1/a1/candidates.json')!.toString()) as Array<{ kind: string; rect: { width: number; height: number } }>).find((c) => c.kind === 'tel');
+    // The CSS only applies if it was decoded: it sizes the link to 123×45.
+    expect(tel?.rect).toMatchObject({ width: 123, height: 45 });
+  }, 30_000);
 });
 
 describe('what counts as on the first screen', () => {

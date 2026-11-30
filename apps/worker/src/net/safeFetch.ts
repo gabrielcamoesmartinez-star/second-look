@@ -12,6 +12,7 @@ import { lookup as dnsLookup } from 'node:dns/promises';
 import http from 'node:http';
 import https from 'node:https';
 import type { LookupFunction } from 'node:net';
+import { brotliDecompressSync, gunzipSync, inflateSync } from 'node:zlib';
 import { checkHost, isIpLiteral, MAX_REDIRECTS, type Resolver } from '@second-look/shared';
 
 export class FetchError extends Error {
@@ -113,7 +114,17 @@ export function createSafeFetch(policy: SafeFetchPolicy) {
           res.on('end', () => {
             const headers: Record<string, string> = {};
             for (const [k, v] of Object.entries(res.headers)) if (v !== undefined) headers[k] = Array.isArray(v) ? v.join(', ') : v;
-            resolve({ status: res.statusCode ?? 0, headers, body: Buffer.concat(chunks) });
+            // Some servers compress even when asked for identity. Decode here, because callers
+            // (and the browser, via route.fulfill) receive the body without its content-encoding.
+            let body: Buffer = Buffer.concat(chunks);
+            try {
+              body = decodeBody(body, headers['content-encoding'], opts.maxBytes);
+            } catch (e) {
+              reject(e instanceof FetchError ? e : new FetchError('fetch_failed', `Could not decode ${headers['content-encoding']}: ${String(e)}`));
+              return;
+            }
+            delete headers['content-encoding'];
+            resolve({ status: res.statusCode ?? 0, headers, body });
           });
           res.on('error', (e) => reject(new FetchError('fetch_failed', e.message)));
         },
@@ -145,3 +156,21 @@ export function createSafeFetch(policy: SafeFetchPolicy) {
 }
 
 export type SafeFetch = ReturnType<typeof createSafeFetch>;
+
+function decodeBody(body: Buffer, encoding: string | undefined, maxBytes: number): Buffer {
+  const enc = (encoding ?? '').trim().toLowerCase();
+  if (enc === '' || enc === 'identity' || body.length === 0) return body;
+  // maxOutputLength guards against decompression bombs.
+  const opts = { maxOutputLength: Math.max(maxBytes, 1) };
+  try {
+    if (enc === 'gzip' || enc === 'x-gzip') return gunzipSync(body, opts);
+    if (enc === 'deflate') return inflateSync(body, opts);
+    if (enc === 'br') return brotliDecompressSync(body, opts);
+  } catch (e) {
+    if (e instanceof RangeError || (e as { code?: string }).code === 'ERR_BUFFER_TOO_LARGE') {
+      throw new FetchError('page_too_large', `Decompressed body exceeds ${maxBytes} bytes`);
+    }
+    throw e;
+  }
+  return body; // unknown encoding: pass through unchanged
+}
