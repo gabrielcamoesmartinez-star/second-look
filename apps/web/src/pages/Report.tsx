@@ -165,7 +165,12 @@ export function Report() {
                       className={`absolute border-2 border-dashed ${c.result === 'fail' ? 'border-fail' : 'border-pass'}`}
                       style={{ left: `${c.box!.x}%`, top: `${c.box!.y}%`, width: `${c.box!.w}%`, height: `${c.box!.h}%` }}
                     >
-                      <span className="absolute -left-3 -top-3 flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white font-mono text-xs text-black shadow-[0_0_12px_rgba(255,155,128,.6)]">
+                      {/* Badge sits beside the box (left, or right if the box hugs the left edge) so it never hides a small element. */}
+                      <span
+                        className={`absolute top-1/2 flex h-[26px] w-[26px] -translate-y-1/2 items-center justify-center rounded-full bg-white font-mono text-xs text-black shadow-[0_0_12px_rgba(255,155,128,.6)] ${
+                          c.box!.x > 9 ? '-left-[30px]' : '-right-[30px]'
+                        }`}
+                      >
                         {i + 1}
                       </span>
                     </div>
