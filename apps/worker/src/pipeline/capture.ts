@@ -36,6 +36,59 @@ export const BROWSER_ARGS = [
   '--proxy-bypass-list=<-loopback>',
 ] as const;
 
+/* ---------- Politeness: per-host concurrency limit + retry on 429/503 ---------- */
+
+export const MAX_CONCURRENT_PER_HOST = 4;
+const MAX_RETRIES_ON_THROTTLE = 2;
+const MAX_RETRY_WAIT_MS = 3_000;
+
+class HostLimiter {
+  private active = new Map<string, number>();
+  private waiting = new Map<string, Array<() => void>>();
+  async run<T>(host: string, fn: () => Promise<T>): Promise<T> {
+    if ((this.active.get(host) ?? 0) >= MAX_CONCURRENT_PER_HOST) {
+      await new Promise<void>((resolve) => {
+        const q = this.waiting.get(host) ?? [];
+        q.push(resolve);
+        this.waiting.set(host, q);
+      });
+    }
+    this.active.set(host, (this.active.get(host) ?? 0) + 1);
+    try {
+      return await fn();
+    } finally {
+      this.active.set(host, (this.active.get(host) ?? 1) - 1);
+      this.waiting.get(host)?.shift()?.();
+    }
+  }
+}
+
+function retryAfterMs(header: string | undefined, attempt: number): number {
+  const secs = Number(header);
+  const ms = Number.isFinite(secs) && secs >= 0 ? secs * 1000 : 500 * 2 ** attempt;
+  return Math.min(ms, MAX_RETRY_WAIT_MS);
+}
+
+/**
+ * Fetch like a well-behaved browser: at most MAX_CONCURRENT_PER_HOST requests in flight
+ * per host, and back off and retry when the server says 429/503 (honouring Retry-After).
+ * One limiter per capture.
+ */
+function makePoliteFetch() {
+  const limiter = new HostLimiter();
+  return async (sf: SafeFetch, url: string, opts: Parameters<SafeFetch>[1]) => {
+    const host = new URL(url).host;
+    for (let attempt = 0; ; attempt++) {
+      const res = await limiter.run(host, () => sf(url, opts));
+      if ((res.status === 429 || res.status === 503) && attempt < MAX_RETRIES_ON_THROTTLE) {
+        await new Promise((r) => setTimeout(r, retryAfterMs(res.headers['retry-after'], attempt)));
+        continue;
+      }
+      return res;
+    }
+  };
+}
+
 export interface CaptureDeps {
   safeFetch: SafeFetch;
   userAgent: string;
@@ -71,6 +124,7 @@ async function guardedContext(
   let mainError: FetchError | null = null;
   let pendingRedirect: string | null = null;
   let budget = TOTAL_PAGE_BUDGET_BYTES;
+  const politeFetch = makePoliteFetch();
   const failed: Array<{ url: string; reason: string }> = [];
 
   await context.route('**/*', async (route: Route) => {
@@ -83,7 +137,7 @@ async function guardedContext(
       if (v) headers[h] = v;
     }
     try {
-      const res = await safeFetch(req.url(), {
+      const res = await politeFetch(safeFetch, req.url(), {
         userAgent,
         headers,
         // Chromium does NOT send redirect hops of a fulfilled response back through route(),
