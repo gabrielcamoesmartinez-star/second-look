@@ -225,7 +225,8 @@ export type AiOutcome =
   | { kind: 'invalid'; error: string }
   | { kind: 'skipped'; reason: string };
 
-export function mergeChecklist(page: PageFacts, findings: RuleFindings, ai: AiOutcome): CheckResult[] {
+/** threshold: AI answers below this confidence become "unsure". Only the evals pass a different value, to compare thresholds. */
+export function mergeChecklist(page: PageFacts, findings: RuleFindings, ai: AiOutcome, threshold: number = CONFIDENCE_THRESHOLD): CheckResult[] {
   const byId = new Map(page.candidates.map((c) => [c.id, c]));
   const out: CheckResult[] = [];
 
@@ -243,7 +244,7 @@ export function mergeChecklist(page: PageFacts, findings: RuleFindings, ai: AiOu
       const el = a.evidence_element_id ? byId.get(a.evidence_element_id) : undefined;
       result = {
         check_id: def.id,
-        result: a.confidence < CONFIDENCE_THRESHOLD ? 'unsure' : a.result,
+        result: a.confidence < threshold ? 'unsure' : a.result,
         confidence: round2(a.confidence),
         evidence: a.evidence,
         evidence_selector: el?.selector ?? null,

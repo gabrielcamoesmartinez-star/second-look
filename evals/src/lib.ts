@@ -93,16 +93,21 @@ export interface Disagreement {
   label: 'pass' | 'fail';
   result: CheckResult['result'];
   evidence: string;
+  /** For an unsure result: what the AI picked and how sure it was (it is turned into unsure below the threshold). */
+  leaned: { result: 'pass' | 'fail'; confidence: number } | null;
 }
 
+type AiAnswers = Partial<Record<CheckId, { result: 'pass' | 'fail'; confidence: number }>>;
+
 /** Labelled checks where the run said something else (wrong, or unsure), grouped by check, so a review starts where it matters. */
-export function listDisagreements(rows: Array<{ id: string; results: CheckResult[]; labels: LabelFile | null }>): Disagreement[] {
+export function listDisagreements(rows: Array<{ id: string; results: CheckResult[]; labels: LabelFile | null; ai?: AiAnswers | null }>): Disagreement[] {
   const out: Disagreement[] = [];
   for (const row of rows) {
     for (const r of row.results) {
       const label = row.labels?.labels[r.check_id] ?? null;
       if (label === null || r.result === label) continue;
-      out.push({ site: row.id, check: r.check_id, label, result: r.result, evidence: r.evidence });
+      const a = r.result === 'unsure' ? row.ai?.[r.check_id] : undefined;
+      out.push({ site: row.id, check: r.check_id, label, result: r.result, evidence: r.evidence, leaned: a ? { result: a.result, confidence: a.confidence } : null });
     }
   }
   const order = CheckId.options;
