@@ -49,6 +49,18 @@ export const ApiResult = z.union([
 ]);
 export type ApiResult = z.infer<typeof ApiResult>;
 
+/* ---------- API: flag-check ---------- */
+
+export const FlagCheckRequest = z.object({
+  checkResultId: z.string().uuid(),
+  note: z.string().max(1000).optional(),
+  remove: z.boolean().optional().default(false),
+});
+export type FlagCheckRequest = z.infer<typeof FlagCheckRequest>;
+
+export const FlagRow = z.object({ check_result_id: z.string().uuid(), note: z.string().nullable() });
+export type FlagRow = z.infer<typeof FlagRow>;
+
 /* ---------- Database rows (read by the web app) ---------- */
 
 export const Box = z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() });

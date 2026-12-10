@@ -279,3 +279,27 @@ describe('stage 3: share links', () => {
     await expect(as('anon', null, () => db.query('select create_share_token($1)', [a]))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('stage 3: flags', () => {
+  it('owner can flag, re-flag with a new note and remove; others cannot; users read only their own', async () => {
+    const u = (await db.query(`insert into auth.users (email) values ('fl1@t.local') returning id`)).rows[0].id;
+    const other = (await db.query(`insert into auth.users (email) values ('fl2@t.local') returning id`)).rows[0].id;
+    const a = (await db.query(`select audit_id from reserve_audit($1, 'ip-fl', 'https://fl.example/', 9, 99)`, [u])).rows[0].audit_id;
+    const c = (await db.query(`insert into check_results (audit_id, check_id, result, confidence, source) values ($1, 'hours_visible', 'pass', 0.9, 'ai') returning id`, [a])).rows[0].id;
+    const flag = async (who: string, note: string | null, remove = false) => (await db.query('select flag_check($1, $2, $3, $4) as r', [c, who, note, remove])).rows[0].r;
+
+    expect(await flag(other, 'nope')).toBe('not_found');
+    expect(await flag(u, 'Class timetable, not opening hours')).toBe('flagged');
+    expect(await flag(u, '  ')).toBe('flagged');
+    const rows = (await db.query('select note from flags where check_result_id = $1', [c])).rows;
+    expect(rows).toEqual([{ note: null }]);
+
+    const mine = await as('authenticated', u, async () => (await db.query('select count(*)::int as n from flags')).rows[0].n);
+    const theirs = await as('authenticated', other, async () => (await db.query('select count(*)::int as n from flags')).rows[0].n);
+    expect([mine, theirs]).toEqual([1, 0]);
+
+    expect(await flag(u, null, true)).toBe('removed');
+    expect((await db.query('select count(*)::int as n from flags where check_result_id = $1', [c])).rows[0].n).toBe(0);
+    await expect(as('authenticated', u, () => db.query('select flag_check($1, $2, null, false)', [c, u]))).rejects.toThrow(/permission denied/);
+  });
+});

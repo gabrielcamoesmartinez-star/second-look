@@ -1,9 +1,9 @@
-import { type CheckResultRow, type FixRow } from '@second-look/shared';
+import { type CheckResultRow, type FixRow, type FlagRow } from '@second-look/shared';
 import { ReportBody } from '../components/ReportBody.tsx';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { StatusBadge } from '../components/StatusBadge.tsx';
-import { createAudit, createShareLink, getChecksAndFixes, signedArtifactUrl, TERMINAL } from '../lib/api.ts';
+import { createAudit, createShareLink, getChecksAndFixes, listFlags, signedArtifactUrl, TERMINAL } from '../lib/api.ts';
 import { useLiveAudit } from '../lib/useAudit.ts';
 
 /** Stage 2 report with plain styling. The designed version (Gauge, AnnotatedScreenshot, sticky bar) is Stage 4. */
@@ -14,6 +14,15 @@ export function Report() {
   const [shot, setShot] = useState<string | null>(null);
   const [checks, setChecks] = useState<CheckResultRow[]>([]);
   const [fixes, setFixes] = useState<FixRow[]>([]);
+  const [flags, setFlags] = useState<Map<string, FlagRow>>(new Map());
+  function onFlagChange(checkResultId: string, f: FlagRow | null) {
+    setFlags((prev) => {
+      const next = new Map(prev);
+      if (f) next.set(checkResultId, f);
+      else next.delete(checkResultId);
+      return next;
+    });
+  }
   const navigate = useNavigate();
   const [rerun, setRerun] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   async function onRerun(url: string) {
@@ -41,6 +50,7 @@ export function Report() {
       void getChecksAndFixes(id).then(({ checks, fixes }) => {
         setChecks(checks);
         setFixes(fixes);
+        void listFlags(checks.map((c) => c.id)).then((rows) => setFlags(new Map(rows.map((r) => [r.check_result_id, r]))), () => undefined);
       });
     }
   }, [id, audit?.status]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -102,7 +112,7 @@ export function Report() {
         </p>
       )}
 
-      <ReportBody audit={audit} steps={steps} checks={checks} fixes={fixes} shot={shot} showAll={showAll} />
+      <ReportBody audit={audit} steps={steps} checks={checks} fixes={fixes} shot={shot} showAll={showAll} flags={flags} onFlagChange={onFlagChange} />
     </main>
   );
 }
