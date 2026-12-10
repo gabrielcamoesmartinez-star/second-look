@@ -1,0 +1,11 @@
+{
+ "url": "https://bichomix.pt/",
+ "final_url": "https://bichomix.pt/",
+ "captured_at": "2026-12-10T20:25:35.074Z",
+ "failed_resources": [
+  {
+   "url": "https://region1.google-analytics.com/g/collect?v=2&tid=G-5X7M34SGSW&gtm=45je6c90v9289596414za208zd9289596414xf1&_p=1796934331221&gcs=G100&gcd=13p3p3p2p5l1&npa=1&dma_cps=-&dma=1&gdid=dZTNiMT&cid=234279",
+   "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  }
+ ]
+}

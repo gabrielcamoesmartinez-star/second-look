@@ -1,0 +1,100 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "tel:935338310",
+  "selector": "div > div > div:nth-of-type(4) > div > div > a",
+  "rect": {
+   "x": 61.34375,
+   "y": 1050.734375,
+   "width": 267.296875,
+   "height": 65
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "tel:935338310",
+  "selector": "div > div > div > div > div > a",
+  "rect": {
+   "x": 25,
+   "y": 4325.578125,
+   "width": 340,
+   "height": 65
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "tel:935338310",
+  "selector": "div > div > div > div > div > a",
+  "rect": {
+   "x": 25,
+   "y": 9680.234375,
+   "width": 340,
+   "height": 65
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "935 338 310",
+  "selector": "div:nth-of-type(4) > div > div:nth-of-type(1) > div > h2 > a",
+  "rect": {
+   "x": 210.875,
+   "y": 10543.234375,
+   "width": 112.828125,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "Ligue Agora!",
+  "selector": "#callnowbutton",
+  "rect": {
+   "x": 20,
+   "y": 774,
+   "width": 55,
+   "height": 55
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "review_widget",
+  "text": "",
+  "selector": "header > div > div:nth-of-type(1) > div > div > img",
+  "rect": {
+   "x": 72.609375,
+   "y": 30,
+   "width": 151.1875,
+   "height": 86.453125
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Place\",\"@id\":\"https://piquetereparacoes24horas.pt/#place\",\"geo\":{\"@type\":\"GeoCoordinates\",\"latitude\":\"38.75912390\",\"longitude\":\" -9.16974770\"},\"has",
+  "selector": "head > script:nth-of-type(4)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]
