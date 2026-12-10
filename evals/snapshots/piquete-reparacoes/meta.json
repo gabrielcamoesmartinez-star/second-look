@@ -1,22 +1,22 @@
 {
  "url": "https://piquetereparacoes24horas.pt/",
  "final_url": "https://piquetereparacoes24horas.pt/",
- "captured_at": "2026-12-10T20:25:24.887Z",
+ "captured_at": "2026-12-10T20:36:56.482Z",
  "failed_resources": [
   {
-   "url": "https://pagead2.googlesyndication.com/ccm/collect?rcb=0&frm=0&apvc=1&ae=g&en=page_view&dl=https%3A%2F%2Fpiquetereparacoes24horas.pt%2F&scrsrc=www.googletagmanager.com&rnd=1744094626.1796934321&navt=n&",
+   "url": "https://pagead2.googlesyndication.com/ccm/collect?rcb=6&frm=0&apvc=1&ae=g&en=page_view&dl=https%3A%2F%2Fpiquetereparacoes24horas.pt%2F&scrsrc=www.googletagmanager.com&rnd=81956037.1796935013&navt=n&np",
    "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
   },
   {
-   "url": "https://region1.google-analytics.com/g/collect?v=2&tid=G-MLJ13T6Q7G&gtm=45je6c90v886632213za20ozb813046523zd813046523xf1&_p=1796934320513&gcs=G100&gcd=13q3q3q2q5l1&npa=1&dma_cps=-&dma=1&ecid=166996606",
+   "url": "https://region1.google-analytics.com/g/collect?v=2&tid=G-MLJ13T6Q7G&gtm=45je6c90v886632213za20ozb813046523zd813046523xf1&_p=1796935012432&gcs=G100&gcd=13q3q3q2q5l1&npa=1&dma_cps=-&dma=1&ecid=204340974",
    "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
   },
   {
-   "url": "https://pagead2.googlesyndication.com/ccm/collect?rcb=16&frm=0&apvc=0&tid=AW-706654901&en=page_view&dl=https%3A%2F%2Fpiquetereparacoes24horas.pt%2F&scrsrc=www.googletagmanager.com&rnd=1744094626.17969",
+   "url": "https://pagead2.googlesyndication.com/ccm/collect?rcb=17&frm=0&apvc=0&tid=AW-706654901&en=page_view&dl=https%3A%2F%2Fpiquetereparacoes24horas.pt%2F&scrsrc=www.googletagmanager.com&rnd=81956037.1796935",
    "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
   },
   {
-   "url": "https://pagead2.googlesyndication.com/ccm/collect?rcb=16&frm=0&apvc=0&ae=g&tid=AW-706654901&dl=https%3A%2F%2Fpiquetereparacoes24horas.pt%2F&scrsrc=www.googletagmanager.com&rnd=1744094626.1796934321&na",
+   "url": "https://pagead2.googlesyndication.com/ccm/collect?rcb=17&frm=0&apvc=0&ae=g&tid=AW-706654901&dl=https%3A%2F%2Fpiquetereparacoes24horas.pt%2F&scrsrc=www.googletagmanager.com&rnd=81956037.1796935013&navt",
    "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
   }
  ]
