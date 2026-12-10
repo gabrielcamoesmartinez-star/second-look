@@ -1,16 +1,16 @@
 {
   "site": "abrir-portas",
   "url": "https://abrirportas.pt/lisboa",
-  "labelled_by": null,
+  "labelled_by": "DRAFT by Claude, not yet checked by Gabriel",
   "labels": {
-    "tap_to_call_first_screen": null,
-    "booking_first_screen": null,
-    "single_primary_cta": null,
-    "location_stated": null,
-    "reviews_visible": null,
-    "hours_visible": null,
+    "tap_to_call_first_screen": "pass",
+    "booking_first_screen": "pass",
+    "single_primary_cta": "pass",
+    "location_stated": "pass",
+    "reviews_visible": "fail",
+    "hours_visible": "pass",
     "short_contact_form": null,
     "local_business_schema": null
   },
-  "notes": "Open snapshots/abrir-portas/first-screen.png and the live site. Set each check to \"pass\" or \"fail\". Leave null if you cannot tell. Put your name in labelled_by."
+  "notes": "tap_to_call_first_screen: pass — Blue '937 440 538' button is a tel: link mid-screen; booking_first_screen: pass — That call button is the contact action; single_primary_cta: pass — It is the only button on the screen; location_stated: pass — 'abrir portas em Lisboa e arredores', lists neighbourhoods; reviews_visible: fail — No reviews, stars, testimonials or certifications anywhere; hours_visible: pass — 'disponíveis 24 horas por dia'"
 }

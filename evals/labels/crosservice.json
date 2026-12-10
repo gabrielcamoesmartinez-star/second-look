@@ -1,16 +1,16 @@
 {
   "site": "crosservice",
-  "url": "https://www.crosservice.pt/",
-  "labelled_by": null,
+  "url": "https://crosservice.pt/",
+  "labelled_by": "DRAFT by Claude, not yet checked by Gabriel",
   "labels": {
     "tap_to_call_first_screen": null,
     "booking_first_screen": null,
     "single_primary_cta": null,
-    "location_stated": null,
+    "location_stated": "pass",
     "reviews_visible": null,
-    "hours_visible": null,
+    "hours_visible": "fail",
     "short_contact_form": null,
     "local_business_schema": null
   },
-  "notes": "Open snapshots/crosservice/first-screen.png and the live site. Set each check to \"pass\" or \"fail\". Leave null if you cannot tell. Put your name in labelled_by."
+  "notes": "Recapture recommended: first-screen.png is blank. reviews left null (association membership). | tap_to_call_first_screen: null — Screenshot is blank (page didn't render): can't judge; booking_first_screen: null — Screenshot is blank; single_primary_cta: null — Screenshot is blank; location_stated: pass — 'Av. D. Carlos I, nº 124A 1200-651 Lisboa' + Seixal shop; reviews_visible: null — Only 'Distinções: MEMBROS DA APECSS' (trade association membership): unclear; hours_visible: fail — No opening hours"
 }
