@@ -37,6 +37,17 @@ export const CreateAuditResponse = z.union([
 ]);
 export type CreateAuditResponse = z.infer<typeof CreateAuditResponse>;
 
+/* ---------- API: cancel-audit ---------- */
+
+export const CancelAuditRequest = z.object({ auditId: z.string().uuid() });
+export type CancelAuditRequest = z.infer<typeof CancelAuditRequest>;
+
+export const ApiResult = z.union([
+  z.object({ ok: z.literal(true) }),
+  z.object({ ok: z.literal(false), code: z.string(), message: z.string() }),
+]);
+export type ApiResult = z.infer<typeof ApiResult>;
+
 /* ---------- Database rows (read by the web app) ---------- */
 
 export const Box = z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() });

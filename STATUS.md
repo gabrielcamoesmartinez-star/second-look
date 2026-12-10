@@ -112,7 +112,12 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 - The AI fakes in tests are hand-written, not recordings. Replace them with recorded real replies.
 - Railway trial: move to Hobby before it ends.
 
-## Stage 3 — product features · NOT STARTED
+## Stage 3 — product features · IN PROGRESS
+
+- [x] History: the Audits table shows each audit's real status and the reason for a failure (built in Stage 1).
+- [x] Re-run: button on the report, `force: true`, counts against the quota (built in Stage 2).
+- [ ] Cancel: **built and deployed, not yet checked on the live site.** `POST /cancel-audit` (Edge Function, JWT checked, calls `cancel_audit` as the service role). The audit becomes `cancelled`, unfinished steps become `skipped`, and the job row is deleted, so the worker's next heartbeat fails and it aborts (within ~15s). Triggers stop a worker that's still finishing from overwriting the cancellation or its steps. Running screen: "Cancel audit" → "Stop this audit? It still counts as one of today's audits." → "Yes, cancel". Tests: 5 function, 4 DB.
+- [ ] Share links, flags, PDF, 90-day retention, account deletion, E2E suite.
 ## Stage 4 — full design · NOT STARTED
 ## Stage 5 — landing page and launch · NOT STARTED
 ## Stage 6 — README and case study · NOT STARTED

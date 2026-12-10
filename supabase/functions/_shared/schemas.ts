@@ -38,6 +38,17 @@ export const CreateAuditResponse = z.union([
 ]);
 export type CreateAuditResponse = z.infer<typeof CreateAuditResponse>;
 
+/* ---------- API: cancel-audit ---------- */
+
+export const CancelAuditRequest = z.object({ auditId: z.string().uuid() });
+export type CancelAuditRequest = z.infer<typeof CancelAuditRequest>;
+
+export const ApiResult = z.union([
+  z.object({ ok: z.literal(true) }),
+  z.object({ ok: z.literal(false), code: z.string(), message: z.string() }),
+]);
+export type ApiResult = z.infer<typeof ApiResult>;
+
 /* ---------- Database rows (read by the web app) ---------- */
 
 export const Box = z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() });
@@ -100,6 +111,8 @@ export const AuditRow = z.object({
   ai_cost_usd: z.coerce.number().nullable(),
   created_at: z.string(),
   completed_at: z.string().nullable(),
+  /** Site's own files its server refused (401/403/429/503) during capture; null on older audits. */
+  capture_refused_count: z.number().int().nullable().optional(),
 });
 export type AuditRow = z.infer<typeof AuditRow>;
 
@@ -126,6 +139,8 @@ export const Candidate = z.object({
   /** Absolute CSS pixels on the full mobile page. */
   rect: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
   visible: z.boolean(),
+  /** On the first screen, but an overlay or sticky bar sits over it there (it can still be seen by scrolling). */
+  covered: z.boolean().optional(),
   fieldCount: z.number().int().optional(),
 });
 export type Candidate = z.infer<typeof Candidate>;
