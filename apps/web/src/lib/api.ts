@@ -1,4 +1,4 @@
-import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow, SharedReportResponse } from '@second-look/shared';
+import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow, FlagRow, SharedReportResponse } from '@second-look/shared';
 import { z } from 'zod';
 import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './supabase.ts';
 
@@ -39,6 +39,16 @@ async function callFunction(name: string, body: unknown): Promise<ApiResult> {
 }
 
 export const cancelAudit = (auditId: string) => callFunction('cancel-audit', { auditId });
+export const flagCheck = (checkResultId: string, note: string | null, remove = false) =>
+  callFunction('flag-check', { checkResultId, note: note ?? undefined, remove });
+
+/** The signed-in user's flags on these check results (RLS: own rows only). */
+export async function listFlags(checkResultIds: string[]): Promise<FlagRow[]> {
+  if (checkResultIds.length === 0) return [];
+  const { data, error } = await supabase.from('flags').select('check_result_id,note').in('check_result_id', checkResultIds);
+  if (error) throw new Error(error.message);
+  return z.array(FlagRow).parse(data ?? []);
+}
 
 /** The owner's share link for a finished audit (created on first use, then reused). */
 export async function createShareLink(auditId: string): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
