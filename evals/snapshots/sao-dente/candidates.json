@@ -1,0 +1,228 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "(+351) 213 970 096",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > ul > li > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "213 970 096",
+  "selector": "footer > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(5) > p > a:nth-of-type(1)",
+  "rect": {
+   "x": 86,
+   "y": 20955.828125,
+   "width": 94.546875,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "965 479 533",
+  "selector": "footer > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(5) > p > a:nth-of-type(2)",
+  "rect": {
+   "x": 194.421875,
+   "y": 20955.828125,
+   "width": 94.546875,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "(+351) 213 970 096",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > ul > li > a",
+  "rect": {
+   "x": 87.046875,
+   "y": 23185.984375,
+   "width": 215.90625,
+   "height": 32
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "(+351) 213 970 096",
+  "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+  "rect": {
+   "x": 0,
+   "y": 24248.171875,
+   "width": 390,
+   "height": 27.1875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "booking",
+  "text": "Marcar Consulta",
+  "selector": "div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div > div > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "booking",
+  "text": "Marcar Consulta",
+  "selector": "header:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div > div > a",
+  "rect": {
+   "x": 0,
+   "y": 127.1875,
+   "width": 124.71875,
+   "height": 27.1875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "header:nth-of-type(2) > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(5) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "body > header:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 137.71875,
+   "y": 23115.984375,
+   "width": 114.546875,
+   "height": 55
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "form",
+  "text": "Motivo do contacto:\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tEscolha aqui o motivo de contacto\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tAgendar Consulta\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tPedido de informações\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tA",
+  "selector": "#ctc_pro_greetings_form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c11",
+  "kind": "form",
+  "text": "Motivo da consulta \nAgendar Consulta\nAgendar Radiografia e/ou CBCT\nOrtodontia\nImplantes Dentários\nSão Dentes Kids\nDentisteria\nCirurgia Oral\nProstodontia\nHigiene Oral\nOutros tratamentos\nOutras informaç",
+  "selector": "body > div:nth-of-type(4) > div > div > div:nth-of-type(3) > form",
+  "rect": {
+   "x": 0,
+   "y": 23588.71875,
+   "width": 390,
+   "height": 454.34375
+  },
+  "visible": true,
+  "covered": false,
+  "fieldCount": 6
+ },
+ {
+  "id": "c12",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Place\",\"@id\":\"https://saodente.pt/#place\",\"geo\":{\"@type\":\"GeoCoordinates\",\"latitude\":\"38.711775\",\"longitude\":\" -9.157524\"},\"hasMap\":\"https://www.go",
+  "selector": "head > script:nth-of-type(9)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c13",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Quais s\\u00e3o as vantagens de escolher a Cl\\u00ednica S\\u00e3o Dente?\",\"acceptedAnswer\":{\"@type\":\"Answer",
+  "selector": "div > div > div:nth-of-type(10) > div > div:nth-of-type(3) > script",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c14",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Que tratamentos de medicina dent\\u00e1ria posso realizar na Cl\\u00ednica S\\u00e3o Dente?\",\"acceptedAnswer",
+  "selector": "div > div > div:nth-of-type(10) > div > div:nth-of-type(5) > script",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c15",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Que exames de imagiologia posso realizar?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A Cl\\u00ednica S\\u0",
+  "selector": "div > div > div:nth-of-type(10) > div > div:nth-of-type(7) > script",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c16",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Como posso marcar uma consulta na Cl\\u00ednica S\\u00e3o Dente?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\"",
+  "selector": "div > div > div:nth-of-type(10) > div > div:nth-of-type(9) > script",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

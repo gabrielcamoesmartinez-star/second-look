@@ -1,0 +1,170 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "+351 210 137 345",
+  "selector": "div > div > div:nth-of-type(2) > div > span > a",
+  "rect": {
+   "x": 130.0625,
+   "y": 1134,
+   "width": 129.859375,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "tel:210137345",
+  "selector": "div > div > div > p > strong > a:nth-of-type(1)",
+  "rect": {
+   "x": 0,
+   "y": 10402.140625,
+   "width": 95.125,
+   "height": 18
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "tel:933578882",
+  "selector": "div > div > div > p > strong > a:nth-of-type(2)",
+  "rect": {
+   "x": 115.234375,
+   "y": 10402.140625,
+   "width": 100.734375,
+   "height": 18
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "210 137 345",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(5) > div > ul > li > a",
+  "rect": {
+   "x": 0,
+   "y": 10889.3125,
+   "width": 390,
+   "height": 24
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "210 137 3",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(7) > div > ul > li > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "tel",
+  "text": "212 217 482",
+  "selector": "div:nth-of-type(3) > div:nth-of-type(5) > div > ul > li > a",
+  "rect": {
+   "x": 0,
+   "y": 11118.09375,
+   "width": 390,
+   "height": 24
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "tel",
+  "text": "211 565 414",
+  "selector": "div:nth-of-type(3) > div:nth-of-type(7) > div > ul > li > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > div > nav:nth-of-type(1) > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > div > nav:nth-of-type(2) > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 1134,
+   "width": 103.25,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > div > nav:nth-of-type(1) > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c11",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > div > nav:nth-of-type(2) > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c12",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https:\\/\\/crosservice.pt\\/\",\"url\":\"https:\\/\\/crosservice.pt\\/\",\"name\":\"- Crosservice\",\"isPartOf\":{\"@id\":\"https:\\/\\/crosservice.pt",
+  "selector": "head > script:nth-of-type(7)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

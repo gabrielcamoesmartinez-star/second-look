@@ -1,0 +1,255 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "+351 969 540 882",
+  "selector": "div:nth-of-type(1) > article > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+  "rect": {
+   "x": 87,
+   "y": 13437.375,
+   "width": 123.640625,
+   "height": 20
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "+351 911 879 837",
+  "selector": "div:nth-of-type(2) > article > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+  "rect": {
+   "x": 87,
+   "y": 14180.96875,
+   "width": 114.90625,
+   "height": 20
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "+351 969 540 882",
+  "selector": "main > section:nth-of-type(9) > div > div:nth-of-type(4) > div > a:nth-of-type(2)",
+  "rect": {
+   "x": 84.171875,
+   "y": 15107.875,
+   "width": 221.640625,
+   "height": 50.796875
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "Telefonar",
+  "selector": "footer > div > div:nth-of-type(1) > div:nth-of-type(1) > div > a:nth-of-type(4)",
+  "rect": {
+   "x": 144,
+   "y": 15531.46875,
+   "width": 20,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "+351 969 540 882",
+  "selector": "div > div:nth-of-type(1) > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+  "rect": {
+   "x": 24,
+   "y": 16167.59375,
+   "width": 125.03125,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "tel",
+  "text": "+351 911 879 837",
+  "selector": "div > div:nth-of-type(1) > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+  "rect": {
+   "x": 24,
+   "y": 16282.34375,
+   "width": 116.421875,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "contact",
+  "text": "Contacto",
+  "selector": "div:nth-of-type(1) > header > nav > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "booking",
+  "text": "Marcar Agora",
+  "selector": "div > div:nth-of-type(1) > header > nav > div > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "booking",
+  "text": "MARCAR AGORA",
+  "selector": "div:nth-of-type(1) > main > section:nth-of-type(1) > div:nth-of-type(4) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 90.96875,
+   "y": 643.671875,
+   "width": 208.046875,
+   "height": 48.796875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "booking",
+  "text": "RESERVAR AQUI",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(1) > article > div:nth-of-type(2) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 57,
+   "y": 13577.375,
+   "width": 209.796875,
+   "height": 48.796875
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c11",
+  "kind": "booking",
+  "text": "RESERVAR AQUI",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(2) > article > div:nth-of-type(2) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 57,
+   "y": 14320.96875,
+   "width": 209.796875,
+   "height": 48.796875
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c12",
+  "kind": "booking",
+  "text": "MARCAR AGORA",
+  "selector": "main > section:nth-of-type(9) > div > div:nth-of-type(4) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 90.96875,
+   "y": 15039.078125,
+   "width": 208.046875,
+   "height": 48.796875
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c13",
+  "kind": "contact",
+  "text": "Contacto",
+  "selector": "div > div:nth-of-type(1) > div:nth-of-type(2) > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 24,
+   "y": 15844.78125,
+   "width": 65.75,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c14",
+  "kind": "booking",
+  "text": "Reserva",
+  "selector": "div > div:nth-of-type(1) > div:nth-of-type(2) > ul > li:nth-of-type(9) > a",
+  "rect": {
+   "x": 24,
+   "y": 15958.78125,
+   "width": 56.96875,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c15",
+  "kind": "form",
+  "text": "O seu email\nSUBSCREVER →",
+  "selector": "div:nth-of-type(1) > footer > div > div:nth-of-type(1) > div:nth-of-type(4) > form",
+  "rect": {
+   "x": 24,
+   "y": 16474.15625,
+   "width": 342,
+   "height": 84
+  },
+  "visible": true,
+  "covered": false,
+  "fieldCount": 1
+ },
+ {
+  "id": "c16",
+  "kind": "jsonld",
+  "text": "{\n        \"@context\": \"https://schema.org\",\n        \"@type\": \"HairSalon\",\n        \"name\": \"Barbearia dos Príncipes\",\n        \"slogan\": \"Experimente a Realeza.\",\n        \"image\": \"https://media.base44.",
+  "selector": "head > script:nth-of-type(6)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c17",
+  "kind": "jsonld",
+  "text": "{\"name\": \"Barbearia dos Príncipes\", \"@context\": \"https://schema.org\", \"@type\": \"WebSite\", \"url\": \"https://barbeariadosprincipes.pt\"}",
+  "selector": "head > script:nth-of-type(15)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c18",
+  "kind": "jsonld",
+  "text": "{\"name\": \"Barbearia dos Príncipes\", \"logo\": \"https://media.base44.com/images/public/6a7267b727a86f33aa8a92ca/7ba257444_logo.jpg\", \"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"url\": \"htt",
+  "selector": "head > script:nth-of-type(16)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

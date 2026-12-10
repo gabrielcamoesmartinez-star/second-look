@@ -1,0 +1,16 @@
+[
+ {
+  "id": "c1",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://novaphysio.pt/\",\"url\":\"https://novaphysio.pt/\",\"name\":\"NovaPhysio\",\"isPartOf\":{\"@id\":\"https://novaphysio.pt/#website\"},\"abo",
+  "selector": "head > script:nth-of-type(1)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

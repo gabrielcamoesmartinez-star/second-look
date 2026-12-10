@@ -1,0 +1,130 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "tel:+351919688565",
+  "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div > a",
+  "rect": {
+   "x": 311.65625,
+   "y": 35.1875,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "(+351) 217 507 000",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(1) > div > span > p:nth-of-type(1) > a:nth-of-type(1)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "(+351) 919 688 565",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(1) > div > span > p:nth-of-type(1) > a:nth-of-type(2)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "booking",
+  "text": "E-books",
+  "selector": "nav > div > div:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(5) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > div:nth-of-type(1) > div:nth-of-type(1) > ul > li:nth-of-type(3) > a",
+  "rect": {
+   "x": 157.625,
+   "y": 5591.9375,
+   "width": 74.734375,
+   "height": 24.765625
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "booking",
+  "text": "MARCAÇÃO ONLINE",
+  "selector": "#consultation-button",
+  "rect": {
+   "x": 90.1875,
+   "y": 770.203125,
+   "width": 200.8125,
+   "height": 56
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "form",
+  "text": "",
+  "selector": "#search_form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c8",
+  "kind": "form",
+  "text": "Atividade Ginásio | Exercício ClínicoAulas de GrupoPilates ClínicoPersonal TrainingGravidez e Pós PartoNomeTelefoneEmailEmail ConfirmationEnviar",
+  "selector": "#FormBuilder_activity_form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c9",
+  "kind": "review_widget",
+  "text": "O QUE DIZEM OS NOSSOS SÓCIOS/UTENTES\nCENTRO EXERCÍCIO - NAZARÉ PINTO\nPILATES CLÍNICO - INÊS COSTA\nFISIOTERAPIA - RICARDO GARCIA\nCENTRO DE EXERCÍCIO - HELMA PREZA\nFISIOTERAPIA - FRANCISCO FRAGOSO\n\nVER ",
+  "selector": "body > section:nth-of-type(2)",
+  "rect": {
+   "x": 0,
+   "y": 517.421875,
+   "width": 390,
+   "height": 1868.234375
+  },
+  "visible": true,
+  "covered": false
+ }
+]
