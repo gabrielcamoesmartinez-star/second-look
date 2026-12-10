@@ -1,5 +1,19 @@
 {
  "url": "https://www.neuroclin.pt/",
  "final_url": "https://neuroclin.pt/",
- "captured_at": "2026-12-10T14:00:45.365Z"
+ "captured_at": "2026-12-10T20:36:44.783Z",
+ "failed_resources": [
+  {
+   "url": "https://backend.leadconnectorhq.com/stats/event",
+   "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  },
+  {
+   "url": "https://region1.google-analytics.com/g/collect?v=2&tid=G-8WKWPH9LBP&gtm=45je6c90v9206898691za20ozb9172000605zd9172000605xf1&_p=1796934993980&gcd=13l3l3l2l1l1&npa=1&dma_cps=a&dma=1&cid=1225583816.17969",
+   "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  },
+  {
+   "url": "https://neuroclin.pt/cdn-cgi/rum?",
+   "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  }
+ ]
 }

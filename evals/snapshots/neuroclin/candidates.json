@@ -110,19 +110,5 @@
   },
   "visible": true,
   "covered": false
- },
- {
-  "id": "c9",
-  "kind": "review_widget",
-  "text": "MARCAÇÕES\nESPECIALISTAS EM NEUROLOGIA DESDE 1994\n+30 Anos\nde Experiência em Neurologia\na cuidar da sua saúde\nA sua clínica de neurologia em Lisboa: Focados no diagnóstico e tratamento avançado de doen",
-  "selector": "#preview-container",
-  "rect": {
-   "x": 0,
-   "y": 0,
-   "width": 390,
-   "height": 15806.203125
-  },
-  "visible": true,
-  "covered": false
  }
 ]
