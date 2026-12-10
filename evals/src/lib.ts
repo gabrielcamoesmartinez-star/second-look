@@ -87,6 +87,28 @@ export function scoreEval(rows: Array<{ id: string; results: CheckResult[]; labe
   return stats;
 }
 
+export interface Disagreement {
+  site: string;
+  check: CheckId;
+  label: 'pass' | 'fail';
+  result: CheckResult['result'];
+  evidence: string;
+}
+
+/** Labelled checks where the run said something else (wrong, or unsure), grouped by check, so a review starts where it matters. */
+export function listDisagreements(rows: Array<{ id: string; results: CheckResult[]; labels: LabelFile | null }>): Disagreement[] {
+  const out: Disagreement[] = [];
+  for (const row of rows) {
+    for (const r of row.results) {
+      const label = row.labels?.labels[r.check_id] ?? null;
+      if (label === null || r.result === label) continue;
+      out.push({ site: row.id, check: r.check_id, label, result: r.result, evidence: r.evidence });
+    }
+  }
+  const order = CheckId.options;
+  return out.sort((a, b) => order.indexOf(a.check) - order.indexOf(b.check) || Number(a.result === 'unsure') - Number(b.result === 'unsure') || a.site.localeCompare(b.site));
+}
+
 export function pct(n: number, d: number): string {
   return d === 0 ? '—' : `${Math.round((n / d) * 100)}%`;
 }

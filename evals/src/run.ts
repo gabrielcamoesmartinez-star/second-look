@@ -11,7 +11,7 @@ import { CHECKS, type CheckResult } from '@second-look/shared';
 import { mergeChecklist, runRuleChecks, type AiOutcome } from '@second-look/shared/checklist.ts';
 import { costUsd, createAnthropicClient } from '@second-look/worker/ai/anthropic.ts';
 import { emptyUsage, runAiChecklist } from '@second-look/worker/ai/steps.ts';
-import { EVALS_DIR, listSnapshots, loadLabels, loadSnapshot, pct, scoreEval } from './lib.ts';
+import { EVALS_DIR, listDisagreements, listSnapshots, loadLabels, loadSnapshot, pct, scoreEval } from './lib.ts';
 
 const apiKey = process.env['ANTHROPIC_API_KEY'];
 const model = process.env['CLAUDE_MODEL'];
@@ -79,6 +79,23 @@ const lines = [
   '',
   'Accuracy counts only decided answers (pass/fail) against labels; unsure answers are reported separately and not scored either way.',
   '',
+  ...disagreementLines(),
 ];
+function disagreementLines(): string[] {
+  const diffs = listDisagreements(rows);
+  if (diffs.length === 0) return [];
+  const name = new Map(CHECKS.map((c) => [c.id, c.name]));
+  const cell = (t: string) => t.replace(/\s+/g, ' ').replace(/\|/g, '\\|').slice(0, 160);
+  return [
+    '## Where the run and the labels differ',
+    '',
+    `${diffs.filter((d) => d.result !== 'unsure').length} wrong · ${diffs.filter((d) => d.result === 'unsure').length} unsure. Either the checker or the label is wrong: open the snapshot and the label file for each one.`,
+    '',
+    '| Check | Site | Label | Run said | Evidence from the run |',
+    '|---|---|---|---|---|',
+    ...diffs.map((d) => `| ${name.get(d.check) ?? d.check} | ${d.site} | ${d.label} | ${d.result} | ${cell(d.evidence)} |`),
+    '',
+  ];
+}
 writeFileSync(join(EVALS_DIR, 'results.md'), lines.filter((l, i) => !(l === '' && lines[i - 1] === '')).join('\n'));
 console.log(`\nWrote evals/results.md · cost $${cost.toFixed(4)}`);
