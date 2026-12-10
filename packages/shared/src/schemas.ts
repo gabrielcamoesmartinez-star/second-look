@@ -115,6 +115,19 @@ export const AuditRow = z.object({
 });
 export type AuditRow = z.infer<typeof AuditRow>;
 
+/** What a public share link exposes: no owner, token, storage paths or AI cost. */
+export const SharedAuditRow = AuditRow.omit({
+  user_id: true,
+  share_token: true,
+  html_path: true,
+  screenshot_path: true,
+  pdf_path: true,
+  ai_input_tokens: true,
+  ai_output_tokens: true,
+  ai_cost_usd: true,
+});
+export type SharedAuditRow = z.infer<typeof SharedAuditRow>;
+
 export const AuditStepRow = z.object({
   audit_id: z.string().uuid(),
   step: StepName,
@@ -171,3 +184,13 @@ export const FixRow = z.object({
   check_ids: z.array(z.string()),
 });
 export type FixRow = z.infer<typeof FixRow>;
+
+export const SharedReportResponse = z.union([
+  z.object({
+    ok: z.literal(true),
+    report: z.object({ audit: SharedAuditRow, steps: z.array(AuditStepRow), checks: z.array(CheckResultRow), fixes: z.array(FixRow) }),
+    screenshotUrl: z.string().nullable(),
+  }),
+  z.object({ ok: z.literal(false), code: z.string(), message: z.string() }),
+]);
+export type SharedReportResponse = z.infer<typeof SharedReportResponse>;
