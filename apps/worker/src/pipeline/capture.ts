@@ -337,8 +337,25 @@ export function collectCandidatesInPage(): unknown[] {
     }
     return parts.join(' > ');
   };
-  const isVisible = (el: Element): boolean => {
+  // An inline link wrapped around a block or floated icon (<a href="tel:"><span class="icon">…</span></a>) has a
+  // 0×0 box of its own even though the icon is plainly visible. Fall back to the union of its rendered descendants.
+  const boxOf = (el: Element): { left: number; top: number; right: number; bottom: number; width: number; height: number } => {
     const r = el.getBoundingClientRect();
+    if (r.width >= 1 && r.height >= 1) return r;
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    el.querySelectorAll('*').forEach((d) => {
+      const dr = d.getBoundingClientRect();
+      if (dr.width < 1 || dr.height < 1) return;
+      const ds = getComputedStyle(d);
+      if (ds.display === 'none' || ds.visibility === 'hidden') return;
+      left = Math.min(left, dr.left); top = Math.min(top, dr.top);
+      right = Math.max(right, dr.right); bottom = Math.max(bottom, dr.bottom);
+    });
+    if (!Number.isFinite(left)) return r;
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
+  const isVisible = (el: Element): boolean => {
+    const r = boxOf(el);
     if (r.width < 1 || r.height < 1) return false;
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.display === 'none' || Number(s.opacity) <= 0.05) return false;
@@ -351,7 +368,7 @@ export function collectCandidatesInPage(): unknown[] {
   // On the first screen but something else (overlay, sticky bar) sits over it. Sample a grid over the part that is
   // on screen, not the centre alone: an element that runs below the fold has its centre off-screen.
   const isCovered = (el: Element): boolean => {
-    const r = el.getBoundingClientRect();
+    const r = boxOf(el);
     const x1 = Math.max(r.left, 0);
     const x2 = Math.min(r.right, window.innerWidth);
     const y1 = Math.max(r.top, 0);
@@ -367,7 +384,7 @@ export function collectCandidatesInPage(): unknown[] {
   };
   const push = (el: Element, kind: string, extra: Record<string, unknown> = {}) => {
     if (out.length >= MAX) return;
-    const r = el.getBoundingClientRect();
+    const r = boxOf(el);
     n += 1;
     out.push({
       id: `c${n}`,

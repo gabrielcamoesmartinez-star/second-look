@@ -38,8 +38,8 @@ const html = (body: string): Handler => (req, res) => {
 };
 
 let browser: Browser;
-const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay' | 'gzip' | 'throttle' | 'straddle', string> = {
-  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '', gzip: '', throttle: '', straddle: '',
+const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay' | 'gzip' | 'throttle' | 'straddle' | 'iconlink', string> = {
+  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '', gzip: '', throttle: '', straddle: '', iconlink: '',
 };
 const throttleStats = { peak: 0, refused: 0 };
 const blockedRequests: string[] = [];
@@ -98,6 +98,18 @@ beforeAll(async () => {
       <a href="tel:+351210000000" style="display:block;height:120px;background:#ddd">Call us</a>
       <div style="height:1500px"></div>
       ${bar ? '<div style="position:fixed;left:0;right:0;bottom:0;height:60px;background:#0a0;z-index:10">Sticky bar</div>' : ''}
+    </body></html>`);
+  });
+  // Phone links whose own inline box is 0×0 because the visible icon inside is a block or a float (clinicadasconchas.pt).
+  hosts.iconlink = await serve((req, res) => {
+    if (req.url === '/robots.txt') return void res.writeHead(404).end();
+    res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Icon link test</title></head><body style="margin:0">
+      <header style="height:80px;padding:10px">
+        <a id="blk" href="tel:+351210000001"><span style="display:block;width:44px;height:44px;border-radius:50%;background:#0af"></span></a>
+        <a id="flt" href="tel:+351210000002"><span style="float:right;width:44px;height:44px;background:#0af"></span></a>
+        <a id="empty" href="tel:+351210000003"></a>
+      </header>
+      <div style="height:2000px"></div>
     </body></html>`);
   });
   hosts.robots = await serve((req, res) => {
@@ -378,6 +390,19 @@ describe('what counts as on the first screen', () => {
     const tel = store.checks.find((c) => c.check_id === 'tap_to_call_first_screen');
     expect(tel?.result).toBe('fail');
     expect(tel?.evidence).toMatch(/something covers it/);
+  }, 30_000);
+
+  it('a phone link with a 0×0 box of its own is measured by the icon inside it', async () => {
+    const { capturePage } = await import('../src/pipeline/capture.ts');
+    const cap = await capturePage(browser, `http://${hosts.iconlink}/`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
+    const tel = (n: string) => cap.candidates.find((c) => c.kind === 'tel' && c.text.includes(n));
+    for (const n of ['0001', '0002']) {
+      const c = tel(n);
+      expect(c, n).toMatchObject({ visible: true });
+      expect(c!.rect.width, n).toBeGreaterThanOrEqual(40);
+      expect(inFirstScreen(c!), n).toBe(true);
+    }
+    expect(tel('0003')?.visible).toBe(false); // a link with nothing rendered stays invisible
   }, 30_000);
 
   it('an element that runs below the fold is still checked for covering: a sticky bar over its on-screen part hides it', async () => {
