@@ -1,15 +1,11 @@
 {
-  "_comment": "Real local business sites (Lisbon area), each checked to exist on 2026-12-10. Mix of trades, clinics, vets and barbers; some have call/booking buttons up top, some don't. Run `pnpm eval:snapshot`, then `pnpm eval:labels`, then fill in evals/labels/*.json by hand.",
+  "_comment": "Real local business sites (Lisbon area), each checked to exist on 2026-12-10. Mix of trades, clinics, vets and barbers; some have call/booking buttons up top, some don't. Sites whose server refuses our capture (HTTP 429/403 on their own files) are left out, because their screenshots come out blank: crosservice, santa-madalena, sao-dente and clinica-dos-eixos were removed on 2026-12-10 for that reason. Run `pnpm eval:snapshot`, then `pnpm eval:labels`, then fill in evals/labels/*.json by hand.",
   "sites": [
     { "id": "canalizador-de-lisboa", "url": "https://canalizadordelisboa.pt/" },
     { "id": "rei-da-canalizacao", "url": "https://www.reidacanalizacao.pt/" },
     { "id": "abrir-portas", "url": "https://abrirportas.pt/lisboa" },
     { "id": "chaves-expresso", "url": "https://www.chavesexpresso.pt/" },
-    { "id": "crosservice", "url": "https://www.crosservice.pt/" },
-    { "id": "santa-madalena", "url": "https://santamadalena.pt/" },
-    { "id": "sao-dente", "url": "https://www.saodente.pt/" },
     { "id": "clinica-medis", "url": "https://www.clinicamedis.pt/" },
-    { "id": "clinica-dos-eixos", "url": "https://www.clinicadoseixos.pt/" },
     { "id": "clinica-das-conchas", "url": "https://www.clinicadasconchas.pt/" },
     { "id": "neuroclin", "url": "https://www.neuroclin.pt/" },
     { "id": "novaphysio", "url": "https://www.novaphysio.pt/" },
@@ -17,6 +13,10 @@
     { "id": "hv-sao-bento", "url": "https://www.veterinario.pt/" },
     { "id": "vetoeiras", "url": "https://www.vetoeiras.pt/" },
     { "id": "barbearia-dos-principes", "url": "https://www.barbeariadosprincipes.pt/" },
-    { "id": "barberhood", "url": "https://www.barberhood.pt/" }
+    { "id": "barberhood", "url": "https://www.barberhood.pt/" },
+    { "id": "eletricista-carlos", "url": "https://eletricistacarlos.pt/" },
+    { "id": "piquete-reparacoes", "url": "https://piquetereparacoes24horas.pt/" },
+    { "id": "clinica-ferreira-borges", "url": "https://clinicaferreiraborges.pt/" },
+    { "id": "bichomix", "url": "https://bichomix.pt/" }
   ]
 }
