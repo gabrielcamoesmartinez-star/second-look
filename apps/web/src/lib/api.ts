@@ -1,4 +1,4 @@
-import { AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow } from '@second-look/shared';
+import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow } from '@second-look/shared';
 import { z } from 'zod';
 import { supabase, SUPABASE_URL } from './supabase.ts';
 
@@ -19,6 +19,26 @@ export async function createAudit(url: string, force = false): Promise<CreateAud
   const parsed = CreateAuditResponse.safeParse(await res.json().catch(() => null));
   return parsed.success ? parsed.data : { ok: false, code: 'internal', message: errorCopy('internal').message };
 }
+
+/** POST to one of our Edge Functions with the user's token; always resolves to { ok } or { ok:false, message }. */
+async function callFunction(name: string, body: unknown): Promise<ApiResult> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { ok: false, code: 'unauthorized', message: errorCopy('unauthorized').message };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const parsed = ApiResult.safeParse(await res.json().catch(() => null));
+    return parsed.success ? parsed.data : { ok: false, code: 'internal', message: errorCopy('internal').message };
+  } catch {
+    return { ok: false, code: 'internal', message: 'Could not reach the server. Check your connection.' };
+  }
+}
+
+export const cancelAudit = (auditId: string) => callFunction('cancel-audit', { auditId });
 
 // Derived from the schema so a new column can't be validated but never fetched.
 const AUDIT_COLUMNS = Object.keys(AuditRow.shape).join(',');

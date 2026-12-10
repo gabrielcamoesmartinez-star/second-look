@@ -18,6 +18,8 @@ export const ErrorCode = z.enum([
   'ai_invalid_output',
   'summary_invalid',
   'cancelled',
+  'not_found',
+  'not_running',
   'unauthorized',
   'internal',
 ]);
@@ -42,6 +44,8 @@ export const ERROR_COPY: Record<ErrorCode, { message: string; action: string }> 
   summary_invalid: { message: "The plain-English summary didn't pass our checks, so it isn't shown.", action: 'The rest of the report is complete.' },
   pagespeed_failed: { message: "Google PageSpeed didn't answer, so performance and accessibility weren't measured.", action: 'Re-run later to fill them in.' },
   cancelled: { message: 'This audit was cancelled.', action: 'Run it again when you are ready.' },
+  not_found: { message: "We couldn't find that audit.", action: 'Go back to your audits.' },
+  not_running: { message: 'This audit has already finished, so it can no longer be cancelled.', action: 'Open the report.' },
   unauthorized: { message: 'Please sign in again.', action: 'Sign in with your email.' },
   internal: { message: 'Something went wrong on our side.', action: 'Try again. If it keeps happening, let us know.' },
 };

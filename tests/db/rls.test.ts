@@ -210,3 +210,54 @@ describe('stage 2', () => {
     await expect(as('authenticated', u, () => db.query('select find_recent_audit($1, $2)', [u, 'https://cache.example/']))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('stage 3: cancel', () => {
+  async function newAudit(email: string) {
+    const u = (await db.query(`insert into auth.users (email) values ($1) returning id`, [email])).rows[0].id;
+    const a = (await db.query(`select audit_id from reserve_audit($1, $2, 'https://x.example/', 9, 99)`, [u, `ip-${email}`])).rows[0].audit_id;
+    return { u, a };
+  }
+  const cancel = async (a: string, u: string) => (await db.query('select cancel_audit($1, $2) as r', [a, u])).rows[0].r;
+
+  it('cancels a running audit: status, open steps skipped, job removed', async () => {
+    const { u, a } = await newAudit('cx1@t.local');
+    await db.query(`update audits set status = 'running' where id = $1`, [a]);
+    await db.query(`update audit_steps set status = 'done' where audit_id = $1 and step = 'fetch'`, [a]);
+    await db.query(`update audit_steps set status = 'running' where audit_id = $1 and step = 'performance'`, [a]);
+    expect(await cancel(a, u)).toBe('cancelled');
+    const audit = (await db.query('select status::text, error_code, completed_at from audits where id = $1', [a])).rows[0];
+    expect(audit.status).toBe('cancelled');
+    expect(audit.error_code).toBe('cancelled');
+    expect(audit.completed_at).not.toBeNull();
+    const steps = Object.fromEntries((await db.query('select step::text, status::text from audit_steps where audit_id = $1', [a])).rows.map((r) => [r.step, r.status]));
+    expect(steps['fetch']).toBe('done');
+    expect(steps['performance']).toBe('skipped');
+    expect(steps['summary']).toBe('skipped');
+    expect((await db.query('select count(*)::int as n from jobs where audit_id = $1', [a])).rows[0].n).toBe(0);
+  });
+
+  it("can't cancel someone else's audit or a finished one", async () => {
+    const { u, a } = await newAudit('cx2@t.local');
+    const { u: other } = await newAudit('cx3@t.local');
+    expect(await cancel(a, other)).toBe('not_found');
+    await db.query(`update audits set status = 'complete' where id = $1`, [a]);
+    expect(await cancel(a, u)).toBe('not_running');
+    expect((await db.query('select status::text from audits where id = $1', [a])).rows[0].status).toBe('complete');
+  });
+
+  it('a worker finishing late cannot overwrite the cancellation or its steps', async () => {
+    const { u, a } = await newAudit('cx4@t.local');
+    expect(await cancel(a, u)).toBe('cancelled');
+    await db.query(`update audits set status = 'complete', score = 80, error_code = null where id = $1`, [a]);
+    await db.query(`update audit_steps set status = 'done' where audit_id = $1`, [a]);
+    const audit = (await db.query('select status::text, error_code from audits where id = $1', [a])).rows[0];
+    expect(audit).toEqual({ status: 'cancelled', error_code: 'cancelled' });
+    const done = (await db.query(`select count(*)::int as n from audit_steps where audit_id = $1 and status = 'done'`, [a])).rows[0].n;
+    expect(done).toBe(0);
+  });
+
+  it('users cannot call cancel_audit directly', async () => {
+    const { u, a } = await newAudit('cx5@t.local');
+    await expect(as('authenticated', u, () => db.query('select cancel_audit($1, $2)', [a, u]))).rejects.toThrow(/permission denied/);
+  });
+});
