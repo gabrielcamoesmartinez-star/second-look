@@ -1,4 +1,22 @@
 {
-  "_comment": "15–20 real local business sites. Add entries as { \"id\": \"short-slug\", \"url\": \"https://…\" }, then run `pnpm eval:snapshot` and `pnpm eval:labels`.",
-  "sites": []
+  "_comment": "Real local business sites (Lisbon area), each checked to exist on 2026-12-10. Mix of trades, clinics, vets and barbers; some have call/booking buttons up top, some don't. Run `pnpm eval:snapshot`, then `pnpm eval:labels`, then fill in evals/labels/*.json by hand.",
+  "sites": [
+    { "id": "canalizador-de-lisboa", "url": "https://canalizadordelisboa.pt/" },
+    { "id": "rei-da-canalizacao", "url": "https://www.reidacanalizacao.pt/" },
+    { "id": "abrir-portas", "url": "https://abrirportas.pt/lisboa" },
+    { "id": "chaves-expresso", "url": "https://www.chavesexpresso.pt/" },
+    { "id": "crosservice", "url": "https://www.crosservice.pt/" },
+    { "id": "santa-madalena", "url": "https://santamadalena.pt/" },
+    { "id": "sao-dente", "url": "https://www.saodente.pt/" },
+    { "id": "clinica-medis", "url": "https://www.clinicamedis.pt/" },
+    { "id": "clinica-dos-eixos", "url": "https://www.clinicadoseixos.pt/" },
+    { "id": "clinica-das-conchas", "url": "https://www.clinicadasconchas.pt/" },
+    { "id": "neuroclin", "url": "https://www.neuroclin.pt/" },
+    { "id": "novaphysio", "url": "https://www.novaphysio.pt/" },
+    { "id": "clinica-girassol", "url": "https://www.clinicagirassol.pt/" },
+    { "id": "hv-sao-bento", "url": "https://www.veterinario.pt/" },
+    { "id": "vetoeiras", "url": "https://www.vetoeiras.pt/" },
+    { "id": "barbearia-dos-principes", "url": "https://www.barbeariadosprincipes.pt/" },
+    { "id": "barberhood", "url": "https://www.barberhood.pt/" }
+  ]
 }
