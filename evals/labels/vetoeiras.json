@@ -1,16 +1,16 @@
 {
   "site": "vetoeiras",
-  "url": "https://www.vetoeiras.pt/",
-  "labelled_by": null,
+  "url": "https://www.vetoeiras.pt/pt/home",
+  "labelled_by": "DRAFT by Claude, not yet checked by Gabriel",
   "labels": {
-    "tap_to_call_first_screen": null,
-    "booking_first_screen": null,
-    "single_primary_cta": null,
-    "location_stated": null,
-    "reviews_visible": null,
-    "hours_visible": null,
+    "tap_to_call_first_screen": "pass",
+    "booking_first_screen": "pass",
+    "single_primary_cta": "pass",
+    "location_stated": "pass",
+    "reviews_visible": "pass",
+    "hours_visible": "pass",
     "short_contact_form": null,
     "local_business_schema": null
   },
-  "notes": "Open snapshots/vetoeiras/first-screen.png and the live site. Set each check to \"pass\" or \"fail\". Leave null if you cannot tell. Put your name in labelled_by."
+  "notes": "CHECK: booking — only the header phone icon; I counted it. | tap_to_call_first_screen: pass — Phone icon in the header (tel: link); booking_first_screen: pass — That phone icon is the contact action; single_primary_cta: pass — 'SAIBA MAIS' is the single prominent button; location_stated: pass — 'Estrada de Oeiras, n.º 18-20, 2780-114 Oeiras'; reviews_visible: pass — 'O que dizem os nossos clientes?'; hours_visible: pass — 'ABERTO 24H'"
 }

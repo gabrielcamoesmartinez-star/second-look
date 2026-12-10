@@ -1,16 +1,16 @@
 {
   "site": "chaves-expresso",
   "url": "https://www.chavesexpresso.pt/",
-  "labelled_by": null,
+  "labelled_by": "DRAFT by Claude, not yet checked by Gabriel",
   "labels": {
-    "tap_to_call_first_screen": null,
-    "booking_first_screen": null,
-    "single_primary_cta": null,
-    "location_stated": null,
-    "reviews_visible": null,
+    "tap_to_call_first_screen": "fail",
+    "booking_first_screen": "fail",
+    "single_primary_cta": "fail",
+    "location_stated": "pass",
+    "reviews_visible": "fail",
     "hours_visible": null,
     "short_contact_form": null,
     "local_business_schema": null
   },
-  "notes": "Open snapshots/chaves-expresso/first-screen.png and the live site. Set each check to \"pass\" or \"fail\". Leave null if you cannot tell. Put your name in labelled_by."
+  "notes": "CHECK: hours_visible left null — decide whether '24h assistance for Dierre/Fichet' counts. | tap_to_call_first_screen: fail — No phone on the first screen (only in the hidden menu); booking_first_screen: fail — No booking/quote/contact button on the first screen; single_primary_cta: fail — No call-to-action button at all on the first screen; location_stated: pass — Footer: 'R. de Santo Eloy 29E, Pontinha 1675-175 Lisboa'; reviews_visible: fail — No reviews, ratings or certifications; hours_visible: null — Only 'Assistência Dierre e Fichet 24 horas' (24h assistance for two lock brands): unclear if that is opening hours"
 }
