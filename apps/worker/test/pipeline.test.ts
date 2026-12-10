@@ -109,6 +109,9 @@ beforeAll(async () => {
         <a id="flt" href="tel:+351210000002"><span style="float:right;width:44px;height:44px;background:#0af"></span></a>
         <a id="empty" href="tel:+351210000003"></a>
       </header>
+      <div id="logo" class="logo-removebg-preview" style="width:40px;height:40px;background:#333"></div>
+      <div id="hrs" class="operating-hours" style="width:40px;height:40px;background:#333"></div>
+      <div id="rv" class="elementor-widget-reviews" style="width:120px;height:40px">4.8 ★ Google</div>
       <div style="height:2000px"></div>
     </body></html>`);
   });
@@ -395,6 +398,8 @@ describe('what counts as on the first screen', () => {
   it('a phone link with a 0×0 box of its own is measured by the icon inside it', async () => {
     const { capturePage } = await import('../src/pipeline/capture.ts');
     const cap = await capturePage(browser, `http://${hosts.iconlink}/`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
+    // Review widgets: only whole words count ("preview" in a logo filename and "operating" are not reviews).
+    expect(cap.candidates.filter((c) => c.kind === 'review_widget').map((c) => c.selector)).toEqual(['#rv']);
     const tel = (n: string) => cap.candidates.find((c) => c.kind === 'tel' && c.text.includes(n));
     for (const n of ['0001', '0002']) {
       const c = tel(n);
