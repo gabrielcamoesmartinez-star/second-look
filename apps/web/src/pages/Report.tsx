@@ -1,3 +1,4 @@
+import { badgeLabel, groupMarkers } from '../lib/markers.ts';
 import {
   CATEGORY_LABELS,
   checkById,
@@ -159,22 +160,26 @@ export function Report() {
                   }
                 >
                   <img src={shot} alt="" className="block w-full" />
-                  {failedWithBox.map((c, i) => (
-                    <div
-                      key={c.check_id}
-                      className={`absolute border-2 border-dashed ${c.result === 'fail' ? 'border-fail' : 'border-pass'}`}
-                      style={{ left: `${c.box!.x}%`, top: `${c.box!.y}%`, width: `${c.box!.w}%`, height: `${c.box!.h}%` }}
-                    >
-                      {/* Badge sits beside the box (left, or right if the box hugs the left edge) so it never hides a small element. */}
-                      <span
-                        className={`absolute top-1/2 flex h-[26px] w-[26px] -translate-y-1/2 items-center justify-center rounded-full bg-white font-mono text-xs text-black shadow-[0_0_12px_rgba(255,155,128,.6)] ${
-                          c.box!.x > 9 ? '-left-[30px]' : '-right-[30px]'
-                        }`}
+                  {groupMarkers(failedWithBox).map((g) => {
+                    const failed = g.items.some((c) => c.result === 'fail');
+                    return (
+                      <div
+                        key={g.numbers.join('-')}
+                        className={`absolute border-2 border-dashed ${failed ? 'border-fail' : 'border-pass'}`}
+                        style={{ left: `${g.box.x}%`, top: `${g.box.y}%`, width: `${g.box.w}%`, height: `${g.box.h}%` }}
                       >
-                        {i + 1}
-                      </span>
-                    </div>
-                  ))}
+                        {/* Badge sits beside the box (left, or right if the box hugs the left edge) so it never hides a small element.
+                            Checks that cite the same element share one box and one badge ("1–3"). */}
+                        <span
+                          className={`absolute top-1/2 flex h-[26px] min-w-[26px] -translate-y-1/2 items-center justify-center whitespace-nowrap rounded-full bg-white px-1.5 font-mono text-xs text-black shadow-[0_0_12px_rgba(255,155,128,.6)] ${
+                            g.box.x > 9 ? 'right-[calc(100%+4px)]' : 'left-[calc(100%+4px)]'
+                          }`}
+                        >
+                          {badgeLabel(g.numbers)}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </figure>
               ) : (
                 <p className="mt-3 text-muted">No screenshot.</p>
