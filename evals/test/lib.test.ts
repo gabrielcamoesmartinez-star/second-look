@@ -28,10 +28,12 @@ describe('scoreEval', () => {
 describe('listDisagreements', () => {
   it('lists wrong and unsure answers on labelled checks only, wrong ones first within a check', () => {
     const out = listDisagreements([
-      { id: 'b', results: [r('hours_visible', 'unsure'), r('location_stated', 'pass')], labels: labels({ hours_visible: 'pass', location_stated: 'pass' }) },
+      { id: 'b', results: [r('hours_visible', 'unsure'), r('location_stated', 'pass')], labels: labels({ hours_visible: 'pass', location_stated: 'pass' }), ai: { hours_visible: { result: 'pass', confidence: 0.6 } } },
       { id: 'a', results: [r('hours_visible', 'fail'), r('location_stated', 'fail')], labels: labels({ hours_visible: 'pass', location_stated: null }) },
       { id: 'c', results: [r('hours_visible', 'fail')], labels: null },
     ]);
     expect(out.map((d) => `${d.check}:${d.site}:${d.label}->${d.result}`)).toEqual(['hours_visible:a:pass->fail', 'hours_visible:b:pass->unsure']);
+    expect(out[1]?.leaned).toEqual({ result: 'pass', confidence: 0.6 });
+    expect(out[0]?.leaned).toBeNull();
   });
 });

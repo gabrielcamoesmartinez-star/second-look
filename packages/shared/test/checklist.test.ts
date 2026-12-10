@@ -157,6 +157,12 @@ describe('merge', () => {
     const results = mergeChecklist(goodPage, runRuleChecks(goodPage), { kind: 'answered', output: { ...aiAll('pass'), location_stated: answer('pass', 0.5) } });
     expect(results.find((r) => r.check_id === 'location_stated')?.result).toBe('unsure');
   });
+  it('an explicit threshold changes only where low-confidence answers become unsure', () => {
+    const out = { ...aiAll('pass'), location_stated: answer('pass', 0.5) };
+    const at = (t?: number) => mergeChecklist(goodPage, runRuleChecks(goodPage), { kind: 'answered', output: out }, t).find((x) => x.check_id === 'location_stated')?.result;
+    expect(at()).toBe('unsure');
+    expect(at(0.5)).toBe('pass');
+  });
 
   it('a failed AI check citing an on-screen element gets the browser box; the model never supplies one', () => {
     const page = { ...goodPage, candidates: [...goodPage.candidates, cand({ id: 'c9', kind: 'booking', text: 'Book', rect: { x: 39, y: 84.4, width: 195, height: 42.2 } })] };

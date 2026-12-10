@@ -7,8 +7,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CHECKS, type CheckResult } from '@second-look/shared';
-import { mergeChecklist, runRuleChecks, type AiOutcome } from '@second-look/shared/checklist.ts';
+import { CHECKS, CONFIDENCE_THRESHOLD, type CheckResult } from '@second-look/shared';
+import { mergeChecklist, runRuleChecks, type AiChecklistOutput, type AiOutcome } from '@second-look/shared/checklist.ts';
 import { costUsd, createAnthropicClient } from '@second-look/worker/ai/anthropic.ts';
 import { emptyUsage, runAiChecklist } from '@second-look/worker/ai/steps.ts';
 import { EVALS_DIR, listDisagreements, listSnapshots, loadLabels, loadSnapshot, pct, scoreEval } from './lib.ts';
@@ -31,14 +31,25 @@ if (ids.length === 0) {
 }
 
 const usage = emptyUsage();
-const rows: Array<{ id: string; results: CheckResult[]; labels: ReturnType<typeof loadLabels>; retried: boolean; invalid: boolean }> = [];
+type Row = { id: string; results: CheckResult[]; labels: ReturnType<typeof loadLabels>; retried: boolean; invalid: boolean; ai: AiChecklistOutput | null; byThreshold: Map<number, CheckResult[]> };
+const rows: Row[] = [];
+// The same AI answers merged at other thresholds, to see whether the live threshold is too strict. No extra API calls.
+const THRESHOLDS = [0.5, 0.6, CONFIDENCE_THRESHOLD, 0.8].filter((t, i, a) => a.indexOf(t) === i).sort((a, b) => a - b);
 for (const id of ids) {
   const snap = loadSnapshot(id);
   const page = { html: snap.html, visibleText: snap.visibleText, candidates: snap.candidates };
   const findings = runRuleChecks(page);
   const r = await runAiChecklist(ai, page, findings, snap.firstScreenPng, usage);
   const outcome: AiOutcome = r.ok ? { kind: 'answered', output: r.value } : { kind: 'invalid', error: r.error };
-  rows.push({ id, results: mergeChecklist(page, findings, outcome), labels: loadLabels(id), retried: r.ok && r.retried, invalid: !r.ok });
+  rows.push({
+    id,
+    results: mergeChecklist(page, findings, outcome),
+    labels: loadLabels(id),
+    retried: r.ok && r.retried,
+    invalid: !r.ok,
+    ai: r.ok ? r.value : null,
+    byThreshold: new Map(THRESHOLDS.map((t) => [t, mergeChecklist(page, findings, outcome, t)])),
+  });
   console.log(`${id}: ${r.ok ? 'ok' : `invalid (${r.error.slice(0, 80)})`}`);
 }
 
@@ -79,8 +90,29 @@ const lines = [
   '',
   'Accuracy counts only decided answers (pass/fail) against labels; unsure answers are reported separately and not scored either way.',
   '',
+  ...thresholdLines(),
   ...disagreementLines(),
 ];
+function thresholdLines(): string[] {
+  const aiChecks = CHECKS.filter((c) => c.source !== 'rule');
+  const head = ['| Threshold', ...aiChecks.map((c) => c.name)].join(' | ') + ' |';
+  const lines = THRESHOLDS.map((t) => {
+    const s = scoreEval(rows.map((r) => ({ id: r.id, labels: r.labels, results: r.byThreshold.get(t) ?? [] })));
+    const cells = aiChecks.map((c) => `${pct(s[c.id].correct, s[c.id].labelled - s[c.id].unsure)} · ${pct(s[c.id].unsure, s[c.id].labelled)} unsure`);
+    return `| ${t.toFixed(1)}${t === CONFIDENCE_THRESHOLD ? ' (live)' : ''} | ${cells.join(' | ')} |`;
+  });
+  return [
+    '## Confidence threshold',
+    '',
+    'The AI always picks pass or fail; below the threshold the answer is shown as unsure. Same answers, different thresholds (accuracy · unsure rate, labelled sites):',
+    '',
+    head,
+    `|---|${aiChecks.map(() => '---').join('|')}|`,
+    ...lines,
+    '',
+  ];
+}
+
 function disagreementLines(): string[] {
   const diffs = listDisagreements(rows);
   if (diffs.length === 0) return [];
@@ -91,9 +123,9 @@ function disagreementLines(): string[] {
     '',
     `${diffs.filter((d) => d.result !== 'unsure').length} wrong · ${diffs.filter((d) => d.result === 'unsure').length} unsure. Either the checker or the label is wrong: open the snapshot and the label file for each one.`,
     '',
-    '| Check | Site | Label | Run said | Evidence from the run |',
-    '|---|---|---|---|---|',
-    ...diffs.map((d) => `| ${name.get(d.check) ?? d.check} | ${d.site} | ${d.label} | ${d.result} | ${cell(d.evidence)} |`),
+    '| Check | Site | Label | Run said | AI leaned (confidence) | Evidence from the run |',
+    '|---|---|---|---|---|---|',
+    ...diffs.map((d) => `| ${name.get(d.check) ?? d.check} | ${d.site} | ${d.label} | ${d.result} | ${d.leaned ? `${d.leaned.result} (${d.leaned.confidence.toFixed(2)})` : '—'} | ${cell(d.evidence)} |`),
     '',
   ];
 }
