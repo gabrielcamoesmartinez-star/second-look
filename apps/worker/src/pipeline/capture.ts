@@ -38,9 +38,15 @@ export const BROWSER_ARGS = [
 
 /* ---------- Politeness: per-host concurrency limit + retry on 429/503 ---------- */
 
-export const MAX_CONCURRENT_PER_HOST = 4;
-const MAX_RETRIES_ON_THROTTLE = 2;
-const MAX_RETRY_WAIT_MS = 3_000;
+// Politeness limits. Defaults suit most sites; the env overrides exist to tune against hosts that rate-limit
+// bursts of page files (several Portuguese WordPress hosts answer 429 to the stylesheet burst).
+const intEnv = (name: string, fallback: number, min: number, max: number): number => {
+  const n = Number(process.env[name]);
+  return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
+};
+export const MAX_CONCURRENT_PER_HOST = intEnv('CAPTURE_HOST_CONCURRENCY', 4, 1, 8);
+const MAX_RETRIES_ON_THROTTLE = intEnv('CAPTURE_THROTTLE_RETRIES', 2, 0, 5);
+const MAX_RETRY_WAIT_MS = intEnv('CAPTURE_RETRY_MAX_MS', 3_000, 0, 15_000);
 
 class HostLimiter {
   private active = new Map<string, number>();
