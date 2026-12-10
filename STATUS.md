@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-11-27 (Stage 2 in progress)
+Last updated: 2026-12-10 (Stage 2 live; evals outstanding)
 
 ## Stage 1 — working path from start to finish · DONE (2026-11-27)
 
@@ -69,7 +69,7 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 2. **`DAILY_AI_BUDGET_USD`**: the daily cap for AI spend (e.g. $1–2).
 3. Later, for evals: hand labels for the 15–20 snapshot sites (the label files will be left for you to fill in).
 
-## Stage 2 — checklist, AI and scoring · IN PROGRESS (code complete and tested; deploying)
+## Stage 2 — checklist, AI and scoring · IN PROGRESS (live and checked on real sites; evals outstanding)
 
 ### What works (tested locally against real Chromium; AI replies are hand-written fakes)
 - **Check library** (`packages/shared/src/checks.ts`): the 8 version-1 checks, each with its source (rule / ai / rule+ai) and a one-line reason.
@@ -83,13 +83,29 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 - **24h cache:** the same user + same URL within 24h returns the earlier result (`cached: true`, no quota used). `force: true` re-runs and counts against the quota. (The Re-run button is Stage 3.)
 - **Report (plain styling):** overall score, 4 category scores with effective weights, "In plain English", "What the AI saw" (phone frame with numbered markers and a list), ranked fixes, and the checklist table (result, confidence, evidence, source).
 - **Evals:** `pnpm eval:snapshot` (captures sites with the real, SSRF-safe capture code), `pnpm eval:labels` (creates **empty** label files), `pnpm eval` (real model → `evals/results.md`: accuracy per check, unsure rate, cost). A manual GitHub Action ("AI eval") runs it.
-- Tests: 109 shared · 22 worker integration · 16 DB · 11 function · 3 web · 1 evals.
+- Tests: 118 shared · 29 worker integration · 16 DB · 11 function · 5 web · 1 evals.
+
+### Checked on the deployed site (real sites, real Claude, real PageSpeed)
+- [x] **Markers line up with real elements on at least 3 real sites** (checked by eye with `?markers=all`):
+  - Médis (medis.pt): calendar icon, top right.
+  - Abrir Portas (abrirportas.pt/lisboa): the blue "937 440 538" call button; three checks share one box, badge "1–3".
+  - Canalizador de Lisboa (canalizadordelisboa.pt): 📞 header icon and the "Ligar" button.
+  (The earlier "plumber" site was a SurgeX demo, so it doesn't count.)
+- [x] **Spend recorded:** tokens and cost on every audit and in `ai_spend`; about $0.0015–0.002 per audit on Claude Haiku 5.5.
+- [x] Summary ("In plain English") produced and validated on real sites (CUF, Santa Madalena, Canalizador, Abrir Portas).
+
+### Bugs found by live runs (fixed, each with a regression test)
+- Servers compressed responses despite `Accept-Encoding: identity`, so the browser got gzip bytes → `safeFetch` now decodes gzip/deflate/br within the byte cap.
+- Santa Madalena returned HTTP 429 to ~45 of its own files → the worker sends at most 4 requests per host at once and retries 429/503 (honouring Retry-After, ≤3s, 2 retries). The site still refuses ~30 (it limits by rate/IP), so we don't fight it: `audits.capture_refused_count` records same-site 401/403/429/503 refusals, the report shows a note under the screenshot, and the AI is told not to judge blank images.
+- The web app fetched a hand-written column list, so the new column was saved but never loaded → the list is now derived from the `AuditRow` schema.
+- Several checks citing the same element stacked their badges → one box per element with a combined badge ("1–3").
+- The "is something covering it?" check only tested the element's centre and skipped elements whose centre was below the fold, so a reviews widget under a sticky bottom bar counted as on screen → it now samples a grid over the on-screen part. "Covered on the first screen" (`covered`) is now separate from "not on the page" (`visible`), so a covered widget is still found further down. Review widgets with text beat bare icons.
+- Earlier: closed-menu links counted as on screen; cookie banners covered the first screen; "no contact form" produced a wrong fix; the summary format failed validation. All fixed.
 
 ### Not done yet
-- Deployed and verified on real sites (needs this push).
-- "Markers line up with real elements on at least 3 real sites": to check after deploy.
 - Evals: `evals/sites.json` is empty. It needs 15–20 real local business sites, snapshots, and Gabriel's hand labels.
-- The AI fakes in tests are hand-written, not recordings. Replace them with recorded real replies once the live worker has made calls.
+- The AI fakes in tests are hand-written, not recordings. Replace them with recorded real replies.
+- Railway trial: move to Hobby before it ends.
 
 ## Stage 3 — product features · NOT STARTED
 ## Stage 4 — full design · NOT STARTED
