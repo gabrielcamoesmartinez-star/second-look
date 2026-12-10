@@ -44,8 +44,13 @@ for (const site of sites) {
     writeFileSync(join(dir, 'page.html'), c.html);
     writeFileSync(join(dir, 'visible-text.txt'), c.visibleText);
     writeFileSync(join(dir, 'candidates.json'), JSON.stringify(c.candidates, null, 1));
-    writeFileSync(join(dir, 'meta.json'), JSON.stringify({ url: site.url, final_url: c.finalUrl, captured_at: new Date().toISOString() }, null, 1));
-    console.log(`ok    ${site.id} → ${c.finalUrl} (${c.candidates.length} candidates)`);
+    // Keep the list of page files that failed to load, so a blank or unstyled screenshot can be explained.
+    writeFileSync(
+      join(dir, 'meta.json'),
+      JSON.stringify({ url: site.url, final_url: c.finalUrl, captured_at: new Date().toISOString(), failed_resources: c.failedResources }, null, 1),
+    );
+    const failed = c.failedResources.length ? ` · ${c.failedResources.length} file(s) failed to load, see meta.json` : '';
+    console.log(`ok    ${site.id} → ${c.finalUrl} (${c.candidates.length} candidates${failed})`);
     ok += 1;
   } catch (e) {
     console.log(`fail  ${site.id}: ${e instanceof Error ? e.message.split('\n')[0] : e}`);
