@@ -190,23 +190,25 @@ export function ReportBody({
                     <th scope="col" className="py-2 pr-4 font-normal">Result</th>
                     <th scope="col" className="py-2 pr-4 font-normal">Confidence</th>
                     <th scope="col" className="py-2 pr-4 font-normal">Evidence</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Source</th>
-                    {flags && <th scope="col" className="py-2 font-normal"><span className="sr-only">Flag a wrong answer</span></th>}
+                    <th scope="col" className="py-2 font-normal">Source</th>
                   </tr>
                 </thead>
                 <tbody>
                   {sortedChecks.map((c) => (
                     <tr key={c.check_id} className="border-t border-line align-top">
-                      <td className="py-2 pr-4">{nameOf(c.check_id)}</td>
+                      <td className="py-2 pr-4">
+                        {nameOf(c.check_id)}
+                        {/* Under the name, so it's visible without scrolling the wide table sideways. */}
+                        {flags && onFlagChange && (
+                          <div className="mt-2">
+                            <FlagCell checkResultId={c.id} checkName={nameOf(c.check_id)} flag={flags.get(c.id)} onChange={(f) => onFlagChange(c.id, f)} />
+                          </div>
+                        )}
+                      </td>
                       <td className="py-2 pr-4"><StatusBadge status={c.confidence < CONFIDENCE_THRESHOLD && c.result !== 'unsure' ? 'unsure' : c.result} /></td>
                       <td className="py-2 pr-4 font-mono">{c.confidence.toFixed(2)}</td>
                       <td className="py-2 pr-4 text-muted">{c.evidence}</td>
-                      <td className="py-2 pr-4 font-mono text-xs uppercase text-dim">{c.source}</td>
-                      {flags && onFlagChange && (
-                        <td className="py-2">
-                          <FlagCell checkResultId={c.id} checkName={nameOf(c.check_id)} flag={flags.get(c.id)} onChange={(f) => onFlagChange(c.id, f)} />
-                        </td>
-                      )}
+                      <td className="py-2 font-mono text-xs uppercase text-dim">{c.source}</td>
                     </tr>
                   ))}
                 </tbody>
