@@ -51,6 +51,22 @@ export interface PageFacts {
 const HOURS_RE =
   /\b(?:mon|tue|wed|thu|fri|sat|sun|seg|ter|qua|qui|sex|s[áa]b|dom)[a-z.\-çá]*\b[^\n]{0,40}?\b\d{1,2}(?:[:h.]\d{2})?\s*(?:am|pm|h)?\s*(?:-|–|—|to|às|a|até)\s*\d{1,2}(?:[:h.]\d{2})?/i;
 
+/** Words that say a day + time line is about opening hours (not, say, a class timetable). */
+const HOURS_CONTEXT_RE = /hor[áa]rio|\bhours\b|opening|\bopen\b|abert[oa]s?\b|encerra|fechad[oa]|\bclosed\b|atendimento|funcionamento|expediente/i;
+
+/**
+ * A "day + time range" line counts as opening hours only with an hours word nearby
+ * (200 characters before, 60 after). "Yoga — Quartas: 19h às 20h" is a class time;
+ * without context the AI decides instead.
+ */
+export function findOpeningHours(text: string): string | null {
+  for (const m of text.matchAll(new RegExp(HOURS_RE.source, 'gi'))) {
+    const around = text.slice(Math.max(0, m.index - 200), m.index + m[0].length + 60);
+    if (HOURS_CONTEXT_RE.test(around)) return m[0];
+  }
+  return null;
+}
+
 export interface RuleFindings {
   results: Partial<Record<CheckId, CheckResult>>;
   /** Extra facts passed to the AI and merged afterwards. */
@@ -124,7 +140,7 @@ export function runRuleChecks(page: PageFacts): RuleFindings {
 
   const aggregateRating = nodes.some((n) => nodeTypes(n).includes('AggregateRating') || n['aggregateRating'] !== undefined);
   const openingHoursSchema = nodes.some((n) => n['openingHours'] !== undefined || n['openingHoursSpecification'] !== undefined);
-  const hoursTextMatch = HOURS_RE.exec(page.visibleText)?.[0] ?? null;
+  const hoursTextMatch = findOpeningHours(page.visibleText);
   // Prefer a widget with readable text (e.g. "167 avaliações no Google") over a bare star icon.
   const widgets = page.candidates.filter((c) => c.kind === 'review_widget' && c.visible);
   const reviewWidget = widgets.find((c) => c.text.trim().length > 0) ?? widgets[0] ?? null;

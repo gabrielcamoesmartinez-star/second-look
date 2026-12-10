@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AI_CHECK_IDS, CHECKS } from '../src/checks.ts';
 import {
   boxFor,
+  findOpeningHours,
   inFirstScreen,
   buildChecklistUserText,
   mergeChecklist,
@@ -93,8 +94,13 @@ describe('rule checks', () => {
     expect(runRuleChecks(goodPage).results.tap_to_call_first_screen?.box).toEqual({ x: 4.1, y: 1.9, w: 51.3, h: 5.2 });
   });
 
-  it.each(['Seg–Sex 9h às 18h', 'Mon-Fri 9am-5pm', 'Sábado: 10:00 - 13:00'])('detects hours in "%s"', (t) => {
-    expect(runRuleChecks({ ...badPage, visibleText: t }).hints.hoursTextMatch).not.toBeNull();
+  it.each(['Seg–Sex 9h às 18h', 'Mon-Fri 9am-5pm', 'Sábado: 10:00 - 13:00'])('detects hours in "%s" under an hours heading', (t) => {
+    expect(runRuleChecks({ ...badPage, visibleText: `Horário\n${t}` }).hints.hoursTextMatch).not.toBeNull();
+    expect(runRuleChecks({ ...badPage, visibleText: `Opening hours\n${t}` }).hints.hoursTextMatch).not.toBeNull();
+  });
+
+  it('a bare day + time line with no hours word is left to the AI', () => {
+    expect(runRuleChecks({ ...badPage, visibleText: 'Yoga\nSeg–Sex 9h às 18h' }).hints.hoursTextMatch).toBeNull();
   });
 });
 
@@ -213,5 +219,18 @@ describe('covered elements and review widgets', () => {
       mk({ id: 'c2', kind: 'review_widget', text: '167 avaliações no Google', selector: 'div.g', covered: true }),
     ] };
     expect(runRuleChecks(page).hints.reviewWidget?.id).toBe('c2');
+  });
+});
+
+describe('findOpeningHours', () => {
+  it('a class timetable is not opening hours (clinicagirassol.pt)', () => {
+    expect(findOpeningHours('Aulas de Grupo\nTrabalhe o seu corpo em treinos de grupo.\nBiodanza\n\nQuartas: 20 às 22h\nSextas: 19h30 às 21h30\n\nYoga\n\nQuartas: 19h às 20h')).toBeNull();
+  });
+  it('day + time with an hours word nearby counts', () => {
+    expect(findOpeningHours('HORÁRIO\nSegunda a sexta: 10h00 – 13h00 / 15h00 – 20h00')).toContain('Segunda a sexta');
+    expect(findOpeningHours('Contact\nMon-Fri: 10:00 - 19:00\nSat-Sun: Closed')).toContain('Mon-Fri');
+  });
+  it('skips a timetable and finds real hours later on the page', () => {
+    expect(findOpeningHours('Pilates\nTerças: 18h às 19h\n' + 'x'.repeat(300) + '\nHorário de funcionamento\nSegunda a sábado 9h às 19h')).toContain('Segunda a s');
   });
 });
