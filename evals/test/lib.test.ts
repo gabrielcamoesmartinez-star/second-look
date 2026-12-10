@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CheckResult } from '@second-look/shared';
-import { scoreEval, type LabelFile } from '../src/lib.ts';
+import { listDisagreements, scoreEval, type LabelFile } from '../src/lib.ts';
 
 const r = (check_id: CheckResult['check_id'], result: CheckResult['result']): CheckResult => ({
   check_id,
@@ -22,5 +22,16 @@ describe('scoreEval', () => {
     ]);
     expect(stats.location_stated).toEqual({ labelled: 2, correct: 1, unsure: 0, unsureAll: 0, total: 3 });
     expect(stats.hours_visible).toEqual({ labelled: 1, correct: 0, unsure: 1, unsureAll: 1, total: 2 });
+  });
+});
+
+describe('listDisagreements', () => {
+  it('lists wrong and unsure answers on labelled checks only, wrong ones first within a check', () => {
+    const out = listDisagreements([
+      { id: 'b', results: [r('hours_visible', 'unsure'), r('location_stated', 'pass')], labels: labels({ hours_visible: 'pass', location_stated: 'pass' }) },
+      { id: 'a', results: [r('hours_visible', 'fail'), r('location_stated', 'fail')], labels: labels({ hours_visible: 'pass', location_stated: null }) },
+      { id: 'c', results: [r('hours_visible', 'fail')], labels: null },
+    ]);
+    expect(out.map((d) => `${d.check}:${d.site}:${d.label}->${d.result}`)).toEqual(['hours_visible:a:pass->fail', 'hours_visible:b:pass->unsure']);
   });
 });
