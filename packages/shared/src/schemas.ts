@@ -127,6 +127,8 @@ export const Candidate = z.object({
   /** Absolute CSS pixels on the full mobile page. */
   rect: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
   visible: z.boolean(),
+  /** On the first screen, but an overlay or sticky bar sits over it there (it can still be seen by scrolling). */
+  covered: z.boolean().optional(),
   fieldCount: z.number().int().optional(),
 });
 export type Candidate = z.infer<typeof Candidate>;

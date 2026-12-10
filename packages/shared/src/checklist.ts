@@ -18,6 +18,7 @@ const FOLD = MOBILE_VIEWPORT.height;
 export function inFirstScreen(c: Candidate): boolean {
   return (
     c.visible &&
+    !c.covered &&
     c.rect.width > 0 &&
     c.rect.y < FOLD &&
     c.rect.y + c.rect.height > 0 &&
@@ -63,19 +64,22 @@ export function runRuleChecks(page: PageFacts): RuleFindings {
   // tap_to_call_first_screen — rule only
   const tels = page.candidates.filter((c) => c.kind === 'tel');
   const telTop = tels.find(inFirstScreen);
-  const telBelow = tels.find((c) => c.visible && !inFirstScreen(c));
+  const telCovered = tels.find((c) => c.visible && c.covered);
+  const telBelow = tels.find((c) => c.visible && !c.covered && !inFirstScreen(c));
   results.tap_to_call_first_screen = {
     ...base('tap_to_call_first_screen'),
     result: telTop ? 'pass' : 'fail',
     confidence: 1,
     evidence: telTop
       ? `Tap-to-call link "${telTop.text || 'tel:'}" at ${Math.round(telTop.rect.y)}px.`
-      : telBelow
+      : telCovered
+        ? `A tap-to-call link exists ("${telCovered.text}") but on the first screen something covers it (e.g. a pop-up or sticky bar).`
+        : telBelow
         ? telBelow.rect.y >= FOLD
           ? `A tap-to-call link exists ("${telBelow.text}") but only at ${Math.round(telBelow.rect.y)}px, below the first screen (${FOLD}px).`
           : `A tap-to-call link exists ("${telBelow.text}") but it isn't on the first screen (it sits beside the screen, e.g. inside a closed menu).`
         : 'No tap-to-call link that a visitor can see on the page.',
-    evidence_selector: (telTop ?? telBelow)?.selector ?? null,
+    evidence_selector: (telTop ?? telCovered ?? telBelow)?.selector ?? null,
     box: boxFor(telTop),
   };
 
@@ -121,7 +125,9 @@ export function runRuleChecks(page: PageFacts): RuleFindings {
   const aggregateRating = nodes.some((n) => nodeTypes(n).includes('AggregateRating') || n['aggregateRating'] !== undefined);
   const openingHoursSchema = nodes.some((n) => n['openingHours'] !== undefined || n['openingHoursSpecification'] !== undefined);
   const hoursTextMatch = HOURS_RE.exec(page.visibleText)?.[0] ?? null;
-  const reviewWidget = page.candidates.find((c) => c.kind === 'review_widget' && c.visible) ?? null;
+  // Prefer a widget with readable text (e.g. "167 avaliações no Google") over a bare star icon.
+  const widgets = page.candidates.filter((c) => c.kind === 'review_widget' && c.visible);
+  const reviewWidget = widgets.find((c) => c.text.trim().length > 0) ?? widgets[0] ?? null;
   return { results, hints: { aggregateRating, openingHoursSchema, hoursTextMatch, reviewWidget } };
 }
 
@@ -160,7 +166,7 @@ export function buildChecklistUserText(page: PageFacts, findings: RuleFindings, 
   const candidates = page.candidates
     .filter((c) => c.kind !== 'jsonld')
     .slice(0, 30)
-    .map((c) => `${c.id} | ${c.kind} | ${inFirstScreen(c) ? 'first screen' : c.visible ? 'below first screen' : 'hidden'} | "${c.text.slice(0, 80)}"`)
+    .map((c) => `${c.id} | ${c.kind} | ${inFirstScreen(c) ? 'first screen' : c.visible && c.covered ? 'first screen, covered by an overlay or sticky bar' : c.visible ? 'below first screen' : 'hidden'} | "${c.text.slice(0, 80)}"`)
     .join('\n');
   const questions = CHECKS.filter((c) => c.aiQuestion)
     .map((c) => `- ${c.id}: ${c.aiQuestion}`)
