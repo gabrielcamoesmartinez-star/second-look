@@ -1,16 +1,16 @@
 {
   "site": "clinica-ferreira-borges",
   "url": "https://clinicaferreiraborges.pt/",
-  "labelled_by": null,
+  "labelled_by": "DRAFT by Claude, not yet checked by Gabriel",
   "labels": {
-    "tap_to_call_first_screen": null,
-    "booking_first_screen": null,
-    "single_primary_cta": null,
-    "location_stated": null,
-    "reviews_visible": null,
-    "hours_visible": null,
+    "tap_to_call_first_screen": "fail",
+    "booking_first_screen": "pass",
+    "single_primary_cta": "pass",
+    "location_stated": "pass",
+    "reviews_visible": "pass",
+    "hours_visible": "pass",
     "short_contact_form": null,
     "local_business_schema": null
   },
-  "notes": "Open snapshots/clinica-ferreira-borges/first-screen.png and the live site. Set each check to \"pass\" or \"fail\". Leave null if you cannot tell. Put your name in labelled_by."
+  "notes": "NOTE: the capture was redirected to the English page (/en). | tap_to_call_first_screen: fail — No phone number or call button on the first screen (the number is further down and in the footer); booking_first_screen: pass — 'Book Appointment' button and floating 'Book Appointment'; single_primary_cta: pass — 'Book Appointment' is clearly primary; 'Our Treatments' is a secondary outline button; location_stated: pass — 'Your Dental Clinic in Campo de Ourique, Lisbon'; 'Rua Ferreira Borges 173C'; reviews_visible: pass — '4.7 · 46 Google reviews'; hours_visible: pass — 'Mon-Fri: 10:00 - 19:00 / Sat-Sun: Closed'"
 }

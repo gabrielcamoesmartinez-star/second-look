@@ -1,16 +1,16 @@
 {
   "site": "eletricista-carlos",
   "url": "https://eletricistacarlos.pt/",
-  "labelled_by": null,
+  "labelled_by": "DRAFT by Claude, not yet checked by Gabriel",
   "labels": {
-    "tap_to_call_first_screen": null,
-    "booking_first_screen": null,
-    "single_primary_cta": null,
-    "location_stated": null,
-    "reviews_visible": null,
-    "hours_visible": null,
+    "tap_to_call_first_screen": "pass",
+    "booking_first_screen": "pass",
+    "single_primary_cta": "fail",
+    "location_stated": "pass",
+    "reviews_visible": "pass",
+    "hours_visible": "pass",
     "short_contact_form": null,
     "local_business_schema": null
   },
-  "notes": "Open snapshots/eletricista-carlos/first-screen.png and the live site. Set each check to \"pass\" or \"fail\". Leave null if you cannot tell. Put your name in labelled_by."
+  "notes": "CHECK: single_primary_cta — two equally big buttons (yellow 'Ligar agora' and green 'Falar pelo WhatsApp') plus two floating buttons. I said fail, same as canalizador-de-lisboa. | tap_to_call_first_screen: pass — Big yellow 'LIGAR AGORA 910 393 176' button is a tel: link; booking_first_screen: pass — 'Ligar agora' and 'Falar pelo WhatsApp' buttons; single_primary_cta: fail — Call and WhatsApp buttons are the same size and compete, plus floating WhatsApp and phone buttons; location_stated: pass — 'Eletricista urgente em Lisboa 24H', 'Lisboa, Sintra e arredores'; reviews_visible: pass — '5.0 Avaliações reais de clientes no Google' with testimonials; hours_visible: pass — 'Atendimento 24h / 365 dias', 'Segunda a Domingo 24H/7 Dias'"
 }

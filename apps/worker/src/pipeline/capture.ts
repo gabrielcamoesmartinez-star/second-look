@@ -325,7 +325,8 @@ export function hideCookieBannersInPage(): number {
 export function collectCandidatesInPage(): unknown[] {
   const ACTION_WORDS =
     /\b(book|booking|appointment|schedule|quote|estimate|contact|enquir|inquir|get in touch|call us|reserve|reservation|marcar|marca[cç][aã]o|agendar|agendamento|reservar|reserva|or[cç]amento|contacto|contactar|contacte|fale connosco|ligue)/i;
-  const REVIEW_HINT = /review|rating|testimonial|trustpilot|google-?reviews|elfsight|feefo|yotpo|stars?\b|avalia/i;
+  // Words must start a word: "removebg-preview.png" and "operating-hours" are not review widgets.
+  const REVIEW_HINT = /(?<![a-z])(?:reviews?|ratings?|testimonials?|trustpilot|elfsight|feefo|yotpo|stars?\b|avalia)/i;
   const MAX = 40;
   const out: Array<Record<string, unknown>> = [];
   let n = 0;
