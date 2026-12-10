@@ -45,6 +45,17 @@ for (const id of ids) {
 const stats = scoreEval(rows);
 const cost = costUsd(pricing, usage.inputTokens, usage.outputTokens);
 const labelledSites = rows.filter((r) => r.labels && Object.values(r.labels.labels).some((v) => v !== null)).length;
+// Who labelled what, so nobody mistakes an unreviewed draft for human ground truth.
+const byLabeller = new Map<string, number>();
+for (const r of rows) {
+  if (!r.labels) continue;
+  const who = r.labels.labelled_by ?? 'unknown';
+  byLabeller.set(who, (byLabeller.get(who) ?? 0) + 1);
+}
+const labelledBy = [...byLabeller].map(([who, n]) => `${n} × ${who}`).join(' · ');
+// Reviewed means a person signed it off ("Claude draft, checked by Gabriel"); a draft or unknown labeller is not.
+const isReviewed = (who: string) => /\bchecked by\b/i.test(who) && !/\bnot yet checked\b/i.test(who);
+const unreviewed = [...byLabeller.keys()].some((who) => !isReviewed(who) && /draft|unknown|claude/i.test(who));
 const lines = [
   '# Eval results',
   '',
@@ -53,6 +64,11 @@ const lines = [
   `Cost: $${cost.toFixed(4)} for ${usage.calls} calls (${usage.inputTokens} input / ${usage.outputTokens} output tokens) · $${(cost / rows.length).toFixed(5)} per site`,
   `Invalid AI output after retry: ${rows.filter((r) => r.invalid).length} · needed a retry: ${rows.filter((r) => r.retried).length}`,
   '',
+  `Labels: ${labelledBy || 'none'}`,
+  '',
+  unreviewed
+    ? '> **Caution:** some labels are an AI draft that no human has reviewed yet. Accuracy below compares one AI against another and may overstate it. Review `evals/labels/*.json` and run again.\n'
+    : '',
   labelledSites === 0 ? '> No labels filled in yet, so accuracy can\'t be measured. Fill in `evals/labels/*.json` and run again.\n' : '',
   '| Check | Source | Accuracy (decided vs labels) | Labelled | Unsure (labelled) | Unsure (all) |',
   '|---|---|---|---|---|---|',
