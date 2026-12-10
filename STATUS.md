@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-10 (Stage 2 live; evals outstanding)
+Last updated: 2026-12-10 (Stage 2 live; first eval run on draft labels)
 
 ## Stage 1 — working path from start to finish · DONE (2026-11-27)
 
@@ -103,7 +103,8 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 - Earlier: closed-menu links counted as on screen; cookie banners covered the first screen; "no contact form" produced a wrong fix; the summary format failed validation. All fixed.
 
 ### Not done yet
-- Evals: `evals/sites.json` is empty. It needs 15–20 real local business sites, snapshots, and Gabriel's hand labels.
+- Evals: 17 real Lisbon-area sites snapshotted (`evals/snapshots/`) and run against claude-haiku-5-5 on 2026-12-10 → `evals/results.md` ($0.016 total, 0 invalid outputs). Accuracy vs labels: tap-to-call 88% · booking 92% · one clear CTA 75% · location 94% · reviews 100% · hours 86%. **The labels are a Claude draft that Gabriel has not reviewed yet** (each file says so in `labelled_by`, and `results.md` carries a caution), so these numbers are provisional, not ground truth. To finish: review `evals/labels/*.json` (11 files start with a CHECK note), set `labelled_by` to "Claude draft, checked by Gabriel", and re-run `pnpm eval`.
+- Snapshot quality: crosservice's screenshot is blank, and clinica-dos-eixos and sao-dente rendered without CSS. Recapture these with `pnpm eval:snapshot <id>`.
 - The AI fakes in tests are hand-written, not recordings. Replace them with recorded real replies.
 - Railway trial: move to Hobby before it ends.
 
