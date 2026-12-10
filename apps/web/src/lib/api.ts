@@ -20,8 +20,8 @@ export async function createAudit(url: string, force = false): Promise<CreateAud
   return parsed.success ? parsed.data : { ok: false, code: 'internal', message: errorCopy('internal').message };
 }
 
-const AUDIT_COLUMNS =
-  'id,user_id,input_url,final_url,checklist,status,error_code,error_message,score,category_scores,summary,screenshot_path,html_path,pdf_path,share_token,duration_ms,ai_input_tokens,ai_output_tokens,ai_cost_usd,created_at,completed_at';
+// Derived from the schema so a new column can't be validated but never fetched.
+const AUDIT_COLUMNS = Object.keys(AuditRow.shape).join(',');
 
 export async function listAudits(): Promise<AuditRow[]> {
   const { data, error } = await supabase.from('audits').select(AUDIT_COLUMNS).order('created_at', { ascending: false }).limit(50);
