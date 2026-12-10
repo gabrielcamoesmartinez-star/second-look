@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AI_CHECK_IDS, CHECKS } from '../src/checks.ts';
 import {
   boxFor,
+  inFirstScreen,
   buildChecklistUserText,
   mergeChecklist,
   parseAiChecklist,
@@ -190,5 +191,21 @@ describe('prompt', () => {
     for (const id of AI_CHECK_IDS) expect(text).toContain(id);
     expect(text).toContain('c2 | booking | first screen | "Get a free quote"');
     expect(text).not.toMatch(/"x":|"box"/);
+  });
+});
+
+describe('covered elements and review widgets', () => {
+  const mk = (over: Partial<Candidate>): Candidate => ({ id: 'c1', kind: 'tel', text: 'Call', selector: 'a', rect: { x: 10, y: 100, width: 100, height: 40 }, visible: true, ...over });
+  it('a covered element is not on the first screen, but older snapshots without the field still are', () => {
+    expect(inFirstScreen(mk({ covered: true }))).toBe(false);
+    expect(inFirstScreen(mk({ covered: false }))).toBe(true);
+    expect(inFirstScreen(mk({}))).toBe(true);
+  });
+  it('prefers a review widget with text over a bare icon, even if the icon comes first', () => {
+    const page = { html: '<html></html>', visibleText: '', candidates: [
+      mk({ id: 'c1', kind: 'review_widget', text: '', selector: 'span.stars' }),
+      mk({ id: 'c2', kind: 'review_widget', text: '167 avaliações no Google', selector: 'div.g', covered: true }),
+    ] };
+    expect(runRuleChecks(page).hints.reviewWidget?.id).toBe('c2');
   });
 });

@@ -11,6 +11,7 @@ import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { CheckResult, RankedFix, StepName } from '@second-look/shared';
+import { inFirstScreen } from '@second-look/shared/checklist.ts';
 import type { AiClient, AiRequest } from '../src/ai/anthropic.ts';
 import { silentLogger } from '../src/log.ts';
 import { createSafeFetch, type SafeFetch } from '../src/net/safeFetch.ts';
@@ -372,10 +373,11 @@ describe('what counts as on the first screen', () => {
     expect(store.checks.find((c) => c.check_id === 'tap_to_call_first_screen')?.box).not.toBeNull();
   }, 30_000);
 
-  it('an element covered by a non-cookie overlay is not visible, so tap-to-call fails', async () => {
+  it('an element covered by a non-cookie overlay is not on the first screen, so tap-to-call fails and says why', async () => {
     const { store } = await audit(`http://${hosts.overlay}/`);
     const tel = store.checks.find((c) => c.check_id === 'tap_to_call_first_screen');
     expect(tel?.result).toBe('fail');
+    expect(tel?.evidence).toMatch(/something covers it/);
   }, 30_000);
 
   it('an element that runs below the fold is still checked for covering: a sticky bar over its on-screen part hides it', async () => {
@@ -383,8 +385,12 @@ describe('what counts as on the first screen', () => {
     const covered = await capturePage(browser, `http://${hosts.straddle}/`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
     const open = await capturePage(browser, `http://${hosts.straddle}/no-bar`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
     // Its centre (y≈880) is below the 844px screen, so the old centre-only check never looked.
-    expect(covered.candidates.find((c) => c.kind === 'tel')?.visible).toBe(false);
-    expect(open.candidates.find((c) => c.kind === 'tel')?.visible).toBe(true);
+    const coveredTel = covered.candidates.find((c) => c.kind === 'tel');
+    expect(coveredTel).toMatchObject({ visible: true, covered: true }); // still on the page, just not usable on screen one
+    expect(inFirstScreen(coveredTel!)).toBe(false);
+    const openTel = open.candidates.find((c) => c.kind === 'tel');
+    expect(openTel).toMatchObject({ visible: true, covered: false });
+    expect(inFirstScreen(openTel!)).toBe(true);
   }, 30_000);
 });
 
