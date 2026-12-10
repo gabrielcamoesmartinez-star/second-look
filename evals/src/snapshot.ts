@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { botUserAgent } from '@second-look/shared';
+import { botUserAgent, countSiteRefusals } from '@second-look/shared';
 import { createSafeFetch, defaultResolver } from '@second-look/worker/net/safeFetch.ts';
 import { checkRobots } from '@second-look/worker/net/robots.ts';
 import { BROWSER_ARGS, capturePage } from '@second-look/worker/pipeline/capture.ts';
@@ -25,6 +25,9 @@ const userAgent = botUserAgent(process.env['PUBLIC_SITE_URL'] ?? 'https://second
 const browser = await chromium.launch({ executablePath: process.env['CHROMIUM_PATH'] || undefined, args: [...BROWSER_ARGS] });
 
 let ok = 0;
+let warned = 0;
+/** Same-site 401/403/429/503 refusals at or above this mean the screenshot can't be trusted. */
+const REFUSED_LIMIT = 5;
 for (const site of sites) {
   const dir = join(SNAPSHOTS_DIR, site.id);
   if (existsSync(join(dir, 'meta.json')) && !only.has(site.id)) {
@@ -50,11 +53,19 @@ for (const site of sites) {
       JSON.stringify({ url: site.url, final_url: c.finalUrl, captured_at: new Date().toISOString(), failed_resources: c.failedResources }, null, 1),
     );
     const failed = c.failedResources.length ? ` · ${c.failedResources.length} file(s) failed to load, see meta.json` : '';
-    console.log(`ok    ${site.id} → ${c.finalUrl} (${c.candidates.length} candidates${failed})`);
+    // A site that refuses its own files gives a blank or unstyled screenshot: not usable as an eval case.
+    const refused = countSiteRefusals(c.failedResources, c.finalUrl);
+    if (refused >= REFUSED_LIMIT) {
+      console.log(`warn  ${site.id} → its server refused ${refused} of its own files (rate limit / bot block). Screenshot is unreliable: replace this site.`);
+      warned += 1;
+    } else {
+      console.log(`ok    ${site.id} → ${c.finalUrl} (${c.candidates.length} candidates${failed})`);
+    }
     ok += 1;
   } catch (e) {
     console.log(`fail  ${site.id}: ${e instanceof Error ? e.message.split('\n')[0] : e}`);
   }
 }
 await browser.close();
+if (warned > 0) console.log(`\n${warned} site(s) refused our capture; see the warn lines above.`);
 console.log(`\n${ok} captured. Next: pnpm eval:labels, then fill in evals/labels/*.json by hand.`);
