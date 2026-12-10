@@ -1,0 +1,186 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "Hospital Aberto 24H                            \n                            \n                                214 415 438*",
+  "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "tel:214 415 438*",
+  "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div > div:nth-of-type(3) > a",
+  "rect": {
+   "x": 255,
+   "y": 28.671875,
+   "width": 35,
+   "height": 16
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "+351 214 415 438\n(Custo de chamada para rede fixa nacional)",
+  "selector": "div:nth-of-type(2) > div > li:nth-of-type(1) > div > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "+351 214 415 438\n(Custo de chamada para rede fixa nacional)",
+  "selector": "body > div:nth-of-type(13) > div > div:nth-of-type(2) > div:nth-of-type(4) > a",
+  "rect": {
+   "x": 59,
+   "y": 9990.3125,
+   "width": 255.046875,
+   "height": 45
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div:nth-of-type(2) > div > div:nth-of-type(2) > div > div:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "booking",
+  "text": "Marcar Serviço",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "booking",
+  "text": "Marcar Serviço",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "booking",
+  "text": "Marcar Serviço",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "booking",
+  "text": "MARCAR SERVIÇO",
+  "selector": "div > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 42.5,
+   "y": 9117.140625,
+   "width": 130.375,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "booking",
+  "text": "MARCAR SERVIÇO",
+  "selector": "div > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 354.5,
+   "y": 9159.25,
+   "width": 130.375,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c11",
+  "kind": "booking",
+  "text": "MARCAR SERVIÇO",
+  "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 666.5,
+   "y": 9074.578125,
+   "width": 130.375,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c12",
+  "kind": "form",
+  "text": "",
+  "selector": "#pesquisa_menu",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c13",
+  "kind": "form",
+  "text": "Eu concordo que os meus dados sejam colectados e guardados. \nLi e aceito a política de privacidade referente à utilização dos meus dados",
+  "selector": "#form_newsletter",
+  "rect": {
+   "x": 59,
+   "y": 10641,
+   "width": 272,
+   "height": 213.421875
+  },
+  "visible": true,
+  "covered": false,
+  "fieldCount": 1
+ }
+]

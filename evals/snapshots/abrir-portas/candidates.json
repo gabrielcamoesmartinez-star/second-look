@@ -1,0 +1,142 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "937 440 538\nClique para ajuda imediata",
+  "selector": "#sp-fjnspz",
+  "rect": {
+   "x": 78.421875,
+   "y": 424.9375,
+   "width": 233.15625,
+   "height": 76
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div > div:nth-of-type(4) > p:nth-of-type(6) > a",
+  "rect": {
+   "x": 125.65625,
+   "y": 1167.9375,
+   "width": 88.96875,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "#sp-ydx1jo",
+  "rect": {
+   "x": 113.828125,
+   "y": 1324.9375,
+   "width": 162.328125,
+   "height": 54
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div > div:nth-of-type(6) > p:nth-of-type(3) > a",
+  "rect": {
+   "x": 239.75,
+   "y": 2217.9375,
+   "width": 88.96875,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "#sp-icxhux",
+  "rect": {
+   "x": 113.828125,
+   "y": 2326.9375,
+   "width": 162.328125,
+   "height": 54
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "div:nth-of-type(1) > div > div:nth-of-type(8) > ol > li:nth-of-type(1) > a",
+  "rect": {
+   "x": 72,
+   "y": 2639.9375,
+   "width": 254.046875,
+   "height": 42
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "#sp-ww55sp",
+  "rect": {
+   "x": 113.828125,
+   "y": 3392.9375,
+   "width": 162.328125,
+   "height": 54
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "section:nth-of-type(1) > div:nth-of-type(1) > div > div:nth-of-type(10) > p:nth-of-type(6) > a",
+  "rect": {
+   "x": 32,
+   "y": 4385.9375,
+   "width": 88.96875,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "#sp-rtuv6m",
+  "rect": {
+   "x": 113.828125,
+   "y": 4446.9375,
+   "width": 162.328125,
+   "height": 54
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "tel",
+  "text": "937 440 538",
+  "selector": "div:nth-of-type(2) > div > div > p > strong:nth-of-type(2) > a",
+  "rect": {
+   "x": 152.734375,
+   "y": 5374.9375,
+   "width": 88.96875,
+   "height": 19
+  },
+  "visible": true,
+  "covered": false
+ }
+]

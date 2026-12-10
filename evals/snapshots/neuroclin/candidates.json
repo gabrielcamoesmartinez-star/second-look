@@ -1,0 +1,128 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "21 752 0800",
+  "selector": "div > div > div > div > p > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "tel:",
+  "selector": "div > div > div > div > p > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "217 520 800",
+  "selector": "div > div > ul > li > p > a",
+  "rect": {
+   "x": 114,
+   "y": 13276.578125,
+   "width": 157.09375,
+   "height": 31
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "21 797 90 50",
+  "selector": "div > div > ul > li > p > a",
+  "rect": {
+   "x": 114,
+   "y": 13829.578125,
+   "width": 160.546875,
+   "height": 31
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "booking",
+  "text": "FAZER MARCAÇÃO",
+  "selector": "#button-Iqox9BNyVM_btn",
+  "rect": {
+   "x": 77.09375,
+   "y": 810.828125,
+   "width": 235.8125,
+   "height": 21
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "booking",
+  "text": "FAZER MARCAÇÃO",
+  "selector": "#button-ddDb5Odosh_btn",
+  "rect": {
+   "x": 50,
+   "y": 4525.8125,
+   "width": 263.109375,
+   "height": 54
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "#button-0-jiw7GT7h_btn",
+  "rect": {
+   "x": 141.6875,
+   "y": 14701.59375,
+   "width": 106.625,
+   "height": 54
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "review_widget",
+  "text": "MARCAÇÕES\nESPECIALISTAS EM NEUROLOGIA DESDE 1994\n+30 Anos\nde Experiência em Neurologia\na cuidar da sua saúde\nA sua clínica de neurologia em Lisboa: Focados no diagnóstico e tratamento avançado de doen",
+  "selector": "#preview-container",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 15806.203125
+  },
+  "visible": true,
+  "covered": false
+ }
+]

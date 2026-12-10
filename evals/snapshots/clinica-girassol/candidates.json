@@ -1,0 +1,100 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "tel:+351212697540",
+  "selector": "body > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 124.40625,
+   "y": 185.5,
+   "width": 141.171875,
+   "height": 64
+  },
+  "visible": false,
+  "covered": true
+ },
+ {
+  "id": "c2",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > nav > div > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > nav > div > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > nav > div > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "review_widget",
+  "text": "Ao final de 41 anos de práticas desportivas, eis que encontro a PT Maria João Espanha. Está no meu top3! Competência, respeito, simpatia e humor. Uma verdadeira agente de saúde pública, assim a deverí",
+  "selector": "div > div:nth-of-type(8) > div > div > div:nth-of-type(3) > div:nth-of-type(1)",
+  "rect": {
+   "x": 20,
+   "y": 4920.140625,
+   "width": 350,
+   "height": 464.46875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "review_widget",
+  "text": "Natascha Martinez é uma terapeuta incrível, é um pacote de experiência, leveza, atitude com um toque de Reiki e meditação. A cada consulta percebo a minha evolução para enfrentar os problemas e as sit",
+  "selector": "div > div:nth-of-type(8) > div > div > div:nth-of-type(3) > div:nth-of-type(2)",
+  "rect": {
+   "x": 20,
+   "y": 5404.609375,
+   "width": 350,
+   "height": 464.46875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://www.clinicagirassol.pt/\",\"url\":\"https://www.clinicagirassol.pt/\",\"name\":\"Clínica Girassol - Aluguer de consultórios\",\"isPar",
+  "selector": "head > script:nth-of-type(5)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

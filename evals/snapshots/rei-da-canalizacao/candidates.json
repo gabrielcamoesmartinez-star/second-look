@@ -1,0 +1,268 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "916 232 709",
+  "selector": "div > header > div > div > div > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "Ligar: 916 232 709",
+  "selector": "section:nth-of-type(1) > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 16,
+   "y": 420,
+   "width": 358,
+   "height": 56
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "916 232 709",
+  "selector": "div > main > section:nth-of-type(4) > div:nth-of-type(2) > div > a:nth-of-type(2)",
+  "rect": {
+   "x": 16,
+   "y": 6466.25,
+   "width": 358,
+   "height": 56
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "916 232 709",
+  "selector": "footer > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 16,
+   "y": 11175.25,
+   "width": 358,
+   "height": 36
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "booking",
+  "text": "Pedir um orçamento",
+  "selector": "section:nth-of-type(1) > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(2)",
+  "rect": {
+   "x": 16,
+   "y": 492,
+   "width": 358,
+   "height": 60
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "contact",
+  "text": "contacto@reidacanalizacao.pt",
+  "selector": "main > section:nth-of-type(1) > div:nth-of-type(2) > div > div:nth-of-type(1) > a",
+  "rect": {
+   "x": 16,
+   "y": 592,
+   "width": 227.828125,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "booking",
+  "text": "Pedir Orçamento",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 41,
+   "y": 2098.75,
+   "width": 308,
+   "height": 40
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "booking",
+  "text": "Pedir Orçamento",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 41,
+   "y": 2628,
+   "width": 308,
+   "height": 40
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "booking",
+  "text": "Pedir Orçamento",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 41,
+   "y": 3180,
+   "width": 308,
+   "height": 40
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "booking",
+  "text": "Pedir Orçamento",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 41,
+   "y": 3754.75,
+   "width": 308,
+   "height": 40
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c11",
+  "kind": "booking",
+  "text": "Pedir Orçamento",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 41,
+   "y": 4420.5,
+   "width": 308,
+   "height": 40
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c12",
+  "kind": "booking",
+  "text": "Pedir Orçamento",
+  "selector": "div > div:nth-of-type(2) > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 41,
+   "y": 5023.25,
+   "width": 308,
+   "height": 40
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c13",
+  "kind": "booking",
+  "text": "Pedir Orçamento",
+  "selector": "div > main > section:nth-of-type(4) > div:nth-of-type(2) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 16,
+   "y": 6394.25,
+   "width": 358,
+   "height": 56
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c14",
+  "kind": "contact",
+  "text": "contacto@reidacanalizacao.pt",
+  "selector": "div > div > main > section:nth-of-type(4) > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 80.078125,
+   "y": 6554.25,
+   "width": 229.828125,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c15",
+  "kind": "contact",
+  "text": "contacto@reidacanalizacao.pt",
+  "selector": "footer > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > a:nth-of-type(2)",
+  "rect": {
+   "x": 16,
+   "y": 11275.25,
+   "width": 358,
+   "height": 36
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c16",
+  "kind": "contact",
+  "text": "Fale connosco",
+  "selector": "body > div > div > a",
+  "rect": {
+   "x": 302,
+   "y": 756,
+   "width": 64,
+   "height": 64
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c17",
+  "kind": "review_widget",
+  "text": "TESTEMUNHOS\nAvaliações de Clientes\n\nVeja o que os nossos clientes dizem sobre o nosso serviço\n\n\"Detetaram uma fuga que outros canalizadores não conseguiram encontrar. Profissionais de topo, sem partir",
+  "selector": "#avaliacoes",
+  "rect": {
+   "x": 0,
+   "y": 7856.25,
+   "width": 390,
+   "height": 620
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c18",
+  "kind": "jsonld",
+  "text": "{\n      \"@context\": \"https://schema.org\",\n      \"@type\": \"Plumber\",\n      \"@id\": \"https://reidacanalizacao.pt/#business\",\n      \"name\": \"Rei da Canalização\",\n      \"image\": \"https://reidacanalizacao.p",
+  "selector": "head > script:nth-of-type(3)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c19",
+  "kind": "jsonld",
+  "text": "{\n      \"@context\": \"https://schema.org\",\n      \"@type\": \"WebSite\",\n      \"@id\": \"https://reidacanalizacao.pt/#website\",\n      \"url\": \"https://reidacanalizacao.pt/\",\n      \"name\": \"Rei da Canalização\"",
+  "selector": "head > script:nth-of-type(4)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

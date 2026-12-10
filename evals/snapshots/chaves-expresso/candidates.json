@@ -1,0 +1,129 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "927 476 607*",
+  "selector": "div:nth-of-type(1) > div:nth-of-type(2) > nav > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "tel:927476607",
+  "selector": "div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(4) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "927 476 607",
+  "selector": "div:nth-of-type(3) > div > aside > div > p:nth-of-type(2) > a",
+  "rect": {
+   "x": 60.515625,
+   "y": 8317.765625,
+   "width": 75.390625,
+   "height": 16
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div:nth-of-type(1) > div:nth-of-type(2) > nav > ul > li:nth-of-type(5) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "booking",
+  "text": "PEDIR ORÇAMENTO GRÁTIS",
+  "selector": "div > div > div:nth-of-type(3) > div > div > a",
+  "rect": {
+   "x": 61.10780334472656,
+   "y": 4258.7763671875,
+   "width": 267.768798828125,
+   "height": 58.556640625
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > aside > div > ul > li:nth-of-type(4) > a",
+  "rect": {
+   "x": 75,
+   "y": 8152.765625,
+   "width": 260,
+   "height": 36
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "form",
+  "text": ".path{fill:none;stroke:#000;stroke-miterlimit:10;stroke-width:1.5px;}\n\t\n\t\n\t\n\n\t✕",
+  "selector": "header > div:nth-of-type(3) > div > div > div:nth-of-type(2) > form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c8",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/www.chavesexpresso.pt\\/#breadcrumblist\",\"itemListElement\":[{\"@type\":\"ListItem\",\"@id\":\"https:\\/\\/www.chavesexpres",
+  "selector": "head > script:nth-of-type(7)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "jsonld",
+  "text": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Locksmith\",\n  \"name\": \"Chaves Expresso\",\n  \"image\": \"https://www.chavesexpresso.pt/wp-content/uploads/2017/12/lock.png\",\n  \"logo\": \"https://www.chaves",
+  "selector": "head > script:nth-of-type(21)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

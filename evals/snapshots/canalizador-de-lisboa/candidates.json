@@ -1,0 +1,241 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "● 24h / 7 dias927 378 514",
+  "selector": "div > div > header > div:nth-of-type(1) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "📞",
+  "selector": "div > div > div > header > div:nth-of-type(1) > a:nth-of-type(2)",
+  "rect": {
+   "x": 276,
+   "y": 21,
+   "width": 42,
+   "height": 42
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "📞 Ligar",
+  "selector": "div > div > header > div:nth-of-type(2) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "Ligar: +351 927 378 514",
+  "selector": "div > section:nth-of-type(1) > div > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+  "rect": {
+   "x": 35,
+   "y": 691.09375,
+   "width": 320,
+   "height": 47.1875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "Ligar agora",
+  "selector": "div > section:nth-of-type(4) > div > div:nth-of-type(1) > div > a:nth-of-type(2)",
+  "rect": {
+   "x": 35,
+   "y": 4771.015625,
+   "width": 320,
+   "height": 47.1875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "tel",
+  "text": "Ligar: +351 927 378 514",
+  "selector": "div > section:nth-of-type(8) > div > div:nth-of-type(2) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 35,
+   "y": 9301.09375,
+   "width": 320,
+   "height": 47.1875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "tel",
+  "text": "📞 Ligar: 927 378 514",
+  "selector": "div > div > div > section > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 50,
+   "y": 13491.671875,
+   "width": 290,
+   "height": 57.5625
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "tel",
+  "text": "+351 927 378 514",
+  "selector": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+  "rect": {
+   "x": 64.390625,
+   "y": 14709.09375,
+   "width": 127.46875,
+   "height": 24.8125
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "tel",
+  "text": "📞 Ligar",
+  "selector": "div > div > div > div > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 0,
+   "y": 788.8125,
+   "width": 195,
+   "height": 55.1875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "header > div:nth-of-type(1) > nav > ul > li:nth-of-type(5) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c11",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > header > div:nth-of-type(2) > ul > li:nth-of-type(5) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c12",
+  "kind": "contact",
+  "text": "Formulário de contacto",
+  "selector": "div > section:nth-of-type(8) > div > div:nth-of-type(2) > div > a:nth-of-type(2)",
+  "rect": {
+   "x": 35,
+   "y": 9360.28125,
+   "width": 320,
+   "height": 47.1875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c13",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div > div > div:nth-of-type(1) > div:nth-of-type(2) > nav > a:nth-of-type(1)",
+  "rect": {
+   "x": 34,
+   "y": 15012.28125,
+   "width": 65.015625,
+   "height": 22.265625
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c14",
+  "kind": "form",
+  "text": "Pesquisar",
+  "selector": "body > div:nth-of-type(3) > form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c15",
+  "kind": "review_widget",
+  "text": "Canalizador de Lisboa\n167 avaliações no Google",
+  "selector": "div > div > section:nth-of-type(1) > div > div:nth-of-type(1) > div:nth-of-type(2)",
+  "rect": {
+   "x": 35,
+   "y": 817.46875,
+   "width": 320,
+   "height": 111
+  },
+  "visible": true,
+  "covered": true
+ },
+ {
+  "id": "c16",
+  "kind": "review_widget",
+  "text": "★★★★★ +150 avaliações no Google",
+  "selector": "div > div > div > section > div:nth-of-type(1) > a",
+  "rect": {
+   "x": 50,
+   "y": 13418.046875,
+   "width": 290,
+   "height": 49.625
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c17",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https:\\/\\/canalizadordelisboa.pt\\/\",\"url\":\"https:\\/\\/canalizadordelisboa.pt\\/\",\"name\":\"Canalizador de Lisboa | Desentupimentos e ",
+  "selector": "head > script:nth-of-type(3)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

@@ -1,0 +1,267 @@
+[
+ {
+  "id": "c1",
+  "kind": "booking",
+  "text": "Marcar Consulta",
+  "selector": "body > section:nth-of-type(1) > div > nav:nth-of-type(1) > a:nth-of-type(1)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "booking",
+  "text": "Marcar Consulta",
+  "selector": "body > section:nth-of-type(2) > div > nav > nav > a:nth-of-type(2)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "booking",
+  "text": "Marcar Consulta",
+  "selector": "body > section:nth-of-type(3) > div > nav:nth-of-type(1) > a:nth-of-type(2)",
+  "rect": {
+   "x": 286,
+   "y": 18.5,
+   "width": 18,
+   "height": 18
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "booking",
+  "text": "MARCAR CONSULTA",
+  "selector": "body > section:nth-of-type(10) > div > div > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 101.71875,
+   "y": 4304,
+   "width": 186.546875,
+   "height": 46
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "contact",
+  "text": "CONTACTE-NOS",
+  "selector": "aside:nth-of-type(2) > nav > div:nth-of-type(3) > ul:nth-of-type(4) > li > a",
+  "rect": {
+   "x": 140.703125,
+   "y": 6015.1875,
+   "width": 108.5625,
+   "height": 16
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "form",
+  "text": "Pesquisar",
+  "selector": "section:nth-of-type(1) > div > nav:nth-of-type(2) > ul > li:nth-of-type(6) > form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c7",
+  "kind": "form",
+  "text": "Pesquisar",
+  "selector": "section:nth-of-type(2) > div > nav > ul > li:nth-of-type(6) > form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c8",
+  "kind": "form",
+  "text": "Pesquisar",
+  "selector": "body > section:nth-of-type(3) > div > ul > li:nth-of-type(6) > form",
+  "rect": {
+   "x": 30,
+   "y": 398,
+   "width": 330,
+   "height": 68.796875
+  },
+  "visible": true,
+  "covered": true,
+  "fieldCount": 1
+ },
+ {
+  "id": "c9",
+  "kind": "form",
+  "text": "Área de Cliente Medicina Dentária\n                \n                \n                \n                Esta área é apenas para clientes de Medicina Dentária  O acesso é feito através da conta Minha Médi",
+  "selector": "#login-form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c10",
+  "kind": "form",
+  "text": "Registo para clientes de Medicina Dentária\n\t\t\t\t\t\tEsta área é apenas para clientes de Medicina Dentária.\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tE-mail\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\n\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t",
+  "selector": "#example-form8",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c11",
+  "kind": "form",
+  "text": "Registo para clientes de Medicina Dentária\n\t\t\t\t\t\tIntroduza o seu NIF parasabermos se já é paciente Clínica Médis\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tN.º de Contribuinte (NIF)\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\tConsulte a",
+  "selector": "#example-form3",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c12",
+  "kind": "form",
+  "text": "Registo para clientes de Medicina Dentária\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tNome completo\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tTelemóvel\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tE-mail\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\tC",
+  "selector": "#example-form7",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c13",
+  "kind": "form",
+  "text": "Registo para clientes de Medicina Dentária\n\t\t\t\t\t\tInsira o código que recebeu por SMS paraconfirmar o seu número de telemóvel.\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tCódigo SMS\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tVa",
+  "selector": "#codeConfirmation2",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c14",
+  "kind": "form",
+  "text": "Registo efetuado\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\tJá pode marcar consultas online e consultar as suas faturas e plano de tratamentos.",
+  "selector": "#example-form71",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c15",
+  "kind": "form",
+  "text": "Introduza o e-mail associado à sua conta.\n\t\t\t\t\t\tAo confirmar, vai receber um e-mail pararecuperar a password.\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tE-mail\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t\tConfirmar",
+  "selector": "#recoverPasswordForm0",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c16",
+  "kind": "form",
+  "text": "Editar dados pessoais\n                \n                    \n                    Email\n                    \n                    Ao alterar o email, vai receber no email novo um código de confirmação.\n ",
+  "selector": "#editPersonalInfoForm",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c17",
+  "kind": "form",
+  "text": "Confirme a alteraçãodo telemóvel\n                    Insira o código de acesso que recebeu por SMS\n                    \n                        \n                        Código SMS\n                    ",
+  "selector": "#smsCodeConfirmation",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c18",
+  "kind": "form",
+  "text": "Confirme a alteraçãodo email\n                    Insira o código de acesso que recebeu por email\n                    \n                        \n                        Código Email\n                    ",
+  "selector": "#emailCodeConfirmation",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ }
+]

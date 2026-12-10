@@ -1,0 +1,101 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "CONTACTO",
+  "selector": "main > section:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(5) > a",
+  "rect": {
+   "x": 37.203125,
+   "y": 429.578125,
+   "width": 107.90625,
+   "height": 34.796875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "contact",
+  "text": "Contacto",
+  "selector": "nav > ul > li:nth-of-type(7) > div > div > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "contact",
+  "text": "CONTACTO",
+  "selector": "div > div:nth-of-type(3) > p > span > span > a",
+  "rect": {
+   "x": 153.515625,
+   "y": 9029,
+   "width": 82.453125,
+   "height": 17
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "form",
+  "text": "Contacte-nos\nNome próprio\nEmail*\nTelefone*\nAssunto*\nEscolha uma opção\nMensagem*\nFicheiro (opcional)\nUpload\nEnviar",
+  "selector": "#form-59706780-aa41-4da2-a49c-e835419cd012",
+  "rect": {
+   "x": 44.5,
+   "y": 9248.3125,
+   "width": 300.984375,
+   "height": 666.34375
+  },
+  "visible": true,
+  "covered": false,
+  "fieldCount": 4
+ },
+ {
+  "id": "c5",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org/\",\"@type\":\"WebSite\",\"url\":\"https://www.veterinario.pt/\",\"potentialAction\":{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://www.veterinario.",
+  "selector": "head > script:nth-of-type(4)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org/\",\"@type\":\"LocalBusiness\",\"name\":\"HVSB\",\"url\":\"https://www.veterinario.pt\",\"address\":{\"@type\":\"PostalAddress\",\"addressCountry\":\"PT\",\"addressLocality\":\"Lisboa\",\"addressR",
+  "selector": "head > script:nth-of-type(5)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org/\",\"@type\":\"WebSite\",\"name\":\"HVSB\",\"url\":\"https://www.veterinario.pt\"}",
+  "selector": "head > script:nth-of-type(6)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]
