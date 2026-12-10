@@ -346,12 +346,21 @@ export function collectCandidatesInPage(): unknown[] {
     for (let a = el.parentElement, i = 0; a && i < 12; a = a.parentElement, i++) {
       if (Number(getComputedStyle(a).opacity) <= 0.05) return false;
     }
-    // If its centre is on screen, something else must not be covering it (e.g. an overlay).
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    if (cx >= 0 && cx < window.innerWidth && cy >= 0 && cy < window.innerHeight) {
-      const hit = document.elementFromPoint(cx, cy);
-      if (hit && hit !== el && !el.contains(hit) && !hit.contains(el)) return false;
+    // Whatever part of it is on the first screen must not be covered (overlay, sticky bar). Sample a grid over that
+    // on-screen part rather than the centre alone: an element that runs below the fold has its centre off-screen.
+    const x1 = Math.max(r.left, 0);
+    const x2 = Math.min(r.right, window.innerWidth);
+    const y1 = Math.max(r.top, 0);
+    const y2 = Math.min(r.bottom, window.innerHeight);
+    if (x2 > x1 && y2 > y1) {
+      let seen = false;
+      for (const fx of [0.2, 0.5, 0.8]) {
+        for (const fy of [0.2, 0.5, 0.8]) {
+          const hit = document.elementFromPoint(x1 + (x2 - x1) * fx, y1 + (y2 - y1) * fy);
+          if (hit && (hit === el || el.contains(hit) || hit.contains(el))) seen = true;
+        }
+      }
+      if (!seen) return false;
     }
     return true;
   };

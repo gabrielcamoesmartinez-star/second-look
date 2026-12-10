@@ -37,8 +37,8 @@ const html = (body: string): Handler => (req, res) => {
 };
 
 let browser: Browser;
-const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay' | 'gzip' | 'throttle', string> = {
-  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '', gzip: '', throttle: '',
+const hosts: Record<'good' | 'bad' | 'robots' | 'slow' | 'redirect' | 'loop' | 'overlay' | 'gzip' | 'throttle' | 'straddle', string> = {
+  good: '', bad: '', robots: '', slow: '', redirect: '', loop: '', overlay: '', gzip: '', throttle: '', straddle: '',
 };
 const throttleStats = { peak: 0, refused: 0 };
 const blockedRequests: string[] = [];
@@ -88,6 +88,17 @@ beforeAll(async () => {
       <div style="position:fixed;inset:0;background:rgba(0,0,0,.8);color:#fff;padding:40px">Subscribe to our newsletter! <button>Sign up</button></div>
     </body></html>`),
   );
+  // A link that starts just above the fold and runs below it; on '/' a sticky bottom bar covers its on-screen part.
+  hosts.straddle = await serve((req, res) => {
+    if (req.url === '/robots.txt') return void res.writeHead(404).end();
+    const bar = req.url !== '/no-bar';
+    res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Straddle test</title></head><body style="margin:0">
+      <div style="height:820px">Hero</div>
+      <a href="tel:+351210000000" style="display:block;height:120px;background:#ddd">Call us</a>
+      <div style="height:1500px"></div>
+      ${bar ? '<div style="position:fixed;left:0;right:0;bottom:0;height:60px;background:#0a0;z-index:10">Sticky bar</div>' : ''}
+    </body></html>`);
+  });
   hosts.robots = await serve((req, res) => {
     if (req.url === '/robots.txt') return void res.writeHead(200, { 'content-type': 'text/plain' }).end('User-agent: *\nDisallow: /\n');
     html(goodHtml)(req, res);
@@ -365,6 +376,15 @@ describe('what counts as on the first screen', () => {
     const { store } = await audit(`http://${hosts.overlay}/`);
     const tel = store.checks.find((c) => c.check_id === 'tap_to_call_first_screen');
     expect(tel?.result).toBe('fail');
+  }, 30_000);
+
+  it('an element that runs below the fold is still checked for covering: a sticky bar over its on-screen part hides it', async () => {
+    const { capturePage } = await import('../src/pipeline/capture.ts');
+    const covered = await capturePage(browser, `http://${hosts.straddle}/`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
+    const open = await capturePage(browser, `http://${hosts.straddle}/no-bar`, { safeFetch, userAgent: 't', navTimeoutMs: 4000 });
+    // Its centre (y≈880) is below the 844px screen, so the old centre-only check never looked.
+    expect(covered.candidates.find((c) => c.kind === 'tel')?.visible).toBe(false);
+    expect(open.candidates.find((c) => c.kind === 'tel')?.visible).toBe(true);
   }, 30_000);
 });
 
