@@ -261,3 +261,21 @@ describe('stage 3: cancel', () => {
     await expect(as('authenticated', u, () => db.query('select cancel_audit($1, $2)', [a, u]))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('stage 3: share links', () => {
+  it('only the owner can create a token, only for a finished audit, and it is stable', async () => {
+    const u = (await db.query(`insert into auth.users (email) values ('sh1@t.local') returning id`)).rows[0].id;
+    const other = (await db.query(`insert into auth.users (email) values ('sh2@t.local') returning id`)).rows[0].id;
+    const a = (await db.query(`select audit_id from reserve_audit($1, 'ip-sh1', 'https://sh.example/', 9, 99)`, [u])).rows[0].audit_id;
+    const make = (who: string) => as('authenticated', who, async () => (await db.query('select create_share_token($1) as t', [a])).rows[0].t);
+    await expect(make(u)).rejects.toThrow(/not_finished/);
+    await db.query(`update audits set status = 'complete' where id = $1`, [a]);
+    await expect(make(other)).rejects.toThrow(/not_found/);
+    const t1 = await make(u);
+    expect(t1).toMatch(/^[0-9a-f]{64}$/);
+    expect(await make(u)).toBe(t1);
+    const report = await as('anon', null, async () => (await db.query('select get_shared_report($1) as r', [t1])).rows[0].r);
+    expect(report.audit.id).toBe(a);
+    await expect(as('anon', null, () => db.query('select create_share_token($1)', [a]))).rejects.toThrow(/permission denied/);
+  });
+});

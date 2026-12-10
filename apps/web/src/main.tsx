@@ -9,6 +9,7 @@ import { Audits } from './pages/Audits.tsx';
 import { Login } from './pages/Login.tsx';
 import { Report } from './pages/Report.tsx';
 import { Running } from './pages/Running.tsx';
+import { Shared } from './pages/Shared.tsx';
 import './index.css';
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
             <Route path="/audits" element={<RequireAuth><Audits /></RequireAuth>} />
             <Route path="/audits/:id/running" element={<RequireAuth><Running /></RequireAuth>} />
             <Route path="/audits/:id" element={<RequireAuth><Report /></RequireAuth>} />
+            <Route path="/r/:shareToken" element={<Shared />} />
             <Route
               path="*"
               element={

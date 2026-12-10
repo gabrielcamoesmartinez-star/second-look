@@ -1,6 +1,6 @@
-import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow } from '@second-look/shared';
+import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow, SharedReportResponse } from '@second-look/shared';
 import { z } from 'zod';
-import { supabase, SUPABASE_URL } from './supabase.ts';
+import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './supabase.ts';
 
 export async function createAudit(url: string, force = false): Promise<CreateAuditResponse> {
   const { data } = await supabase.auth.getSession();
@@ -39,6 +39,30 @@ async function callFunction(name: string, body: unknown): Promise<ApiResult> {
 }
 
 export const cancelAudit = (auditId: string) => callFunction('cancel-audit', { auditId });
+
+/** The owner's share link for a finished audit (created on first use, then reused). */
+export async function createShareLink(auditId: string): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
+  const { data, error } = await supabase.rpc('create_share_token', { p_audit: auditId });
+  if (error) {
+    return { ok: false, message: /not_finished/.test(error.message) ? 'Only a finished report can be shared.' : "Couldn't create the share link. Try again." };
+  }
+  return { ok: true, url: `${window.location.origin}/r/${z.string().parse(data)}` };
+}
+
+/** Public: no sign-in. */
+export async function getSharedReport(token: string): Promise<SharedReportResponse> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/shared-report`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    const parsed = SharedReportResponse.safeParse(await res.json().catch(() => null));
+    return parsed.success ? parsed.data : { ok: false, code: 'internal', message: errorCopy('internal').message };
+  } catch {
+    return { ok: false, code: 'internal', message: 'Could not reach the server. Check your connection.' };
+  }
+}
 
 // Derived from the schema so a new column can't be validated but never fetched.
 const AUDIT_COLUMNS = Object.keys(AuditRow.shape).join(',');
