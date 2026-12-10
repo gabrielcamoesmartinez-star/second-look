@@ -79,7 +79,8 @@ export const CHECKS: readonly CheckDefinition[] = [
     reason: 'Hours answer "can I call or visit now?" before people give up.',
     category: 'local_visibility',
     source: 'rule+ai',
-    aiQuestion: 'Does the page text show opening hours or availability (days and times)?',
+    aiQuestion:
+      'Does the page say when the business itself is open or answers: opening days and times, or a stated availability such as "24h", "24/7" or "open every day"? Timetables of classes, events or courses do not count.',
   },
   {
     id: 'short_contact_form',
