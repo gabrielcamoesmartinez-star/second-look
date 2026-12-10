@@ -1,0 +1,157 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "📞 Urgências 24h · 218 213 144",
+  "selector": "div > div > div > header > div > a:nth-of-type(2)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "+351 218 213 144",
+  "selector": "div > div > div > div > div > a",
+  "rect": {
+   "x": 131.015625,
+   "y": 666.890625,
+   "width": 127.96875,
+   "height": 28.796875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "+351 218 213 144",
+  "selector": "div > div > article:nth-of-type(1) > ul:nth-of-type(2) > li:nth-of-type(1) > a",
+  "rect": {
+   "x": 42,
+   "y": 1296.328125,
+   "width": 136.90625,
+   "height": 23
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "+351 929 092 874",
+  "selector": "div > div > article:nth-of-type(1) > ul:nth-of-type(2) > li:nth-of-type(2) > a",
+  "rect": {
+   "x": 42,
+   "y": 1329.328125,
+   "width": 144.734375,
+   "height": 23
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "+351 216 092 644",
+  "selector": "div > div > article:nth-of-type(2) > ul:nth-of-type(2) > li > a",
+  "rect": {
+   "x": 42,
+   "y": 1984.96875,
+   "width": 141.921875,
+   "height": 23
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "tel",
+  "text": "+351 21 351 5030",
+  "selector": "div > div > article:nth-of-type(3) > ul:nth-of-type(2) > li > a",
+  "rect": {
+   "x": 42,
+   "y": 2583.015625,
+   "width": 139.0625,
+   "height": 23
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div:nth-of-type(1) > div:nth-of-type(2) > nav > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div:nth-of-type(2) > div:nth-of-type(2) > div > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "booking",
+  "text": "Marcar Consulta",
+  "selector": "div > div > section:nth-of-type(1) > div > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 20,
+   "y": 440.09375,
+   "width": 350,
+   "height": 44
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "form",
+  "text": "",
+  "selector": "body > div:nth-of-type(1) > header > div:nth-of-type(2) > div > form",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false,
+  "fieldCount": 0
+ },
+ {
+  "id": "c11",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":[\"Organization\",\"MedicalOrganization\"],\"@id\":\"https://bichomix.pt/#org\",\"name\":\"Grupo Bichomix\",\"alternateName\":[\"Bichomix\",\"BichoMix\"],\"url\":\"https",
+  "selector": "head > script:nth-of-type(4)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

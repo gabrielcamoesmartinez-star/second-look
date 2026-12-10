@@ -1,0 +1,23 @@
+{
+ "url": "https://clinicaferreiraborges.pt/",
+ "final_url": "https://clinicaferreiraborges.pt/en",
+ "captured_at": "2026-12-10T20:25:30.215Z",
+ "failed_resources": [
+  {
+   "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+   "reason": "browser: csp"
+  },
+  {
+   "url": "https://clinicaferreiraborges.pt/cdn-cgi/challenge-platform/h/b/jsd/oneshot/9bc446e81c12/0.5304443597965959:1796930736:Vgt9o_lzQnxzlm9eyxndSehSg8b_dScxl8N0g_U1HUo/a67efa8e0b5f0360",
+   "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  },
+  {
+   "url": "https://clinicaferreiraborges.pt/cdn-cgi/challenge-platform/h/b/jsd/oneshot/9bc446e81c12/0.5304443597965959:1796930736:Vgt9o_lzQnxzlm9eyxndSehSg8b_dScxl8N0g_U1HUo/a67efa8e0b5f0360",
+   "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  },
+  {
+   "url": "https://clinicaferreiraborges.pt/api/open?path=%2Fen",
+   "reason": "browser: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  }
+ ]
+}

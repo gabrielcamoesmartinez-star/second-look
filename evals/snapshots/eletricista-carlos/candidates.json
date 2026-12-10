@@ -1,0 +1,184 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "910 393 176\n                            Ligar Agora 24H",
+  "selector": "body > header > div:nth-of-type(1) > div > div:nth-of-type(1) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "📞 Ligar Agora 24H - 910 393 176",
+  "selector": "body > header > div:nth-of-type(2) > div > div > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "LIGAR AGORA\n910 393 176",
+  "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(1)",
+  "rect": {
+   "x": 16,
+   "y": 562.78125,
+   "width": 358,
+   "height": 84
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "LIGAR AGORA: 910 393 176",
+  "selector": "body > section:nth-of-type(8) > div > div:nth-of-type(2) > div > a:nth-of-type(1)",
+  "rect": {
+   "x": 16,
+   "y": 9708.75,
+   "width": 358,
+   "height": 52
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "910 393 176",
+  "selector": "footer > div:nth-of-type(1) > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+  "rect": {
+   "x": 35,
+   "y": 11348.625,
+   "width": 67.546875,
+   "height": 13
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "tel",
+  "text": "LIGAR 24H: 910 393 176",
+  "selector": "#desktop-floating-btn",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "tel",
+  "text": "Ligar para Carlos & F",
+  "selector": "body > div:nth-of-type(1) > a:nth-of-type(2)",
+  "rect": {
+   "x": 310,
+   "y": 764,
+   "width": 56,
+   "height": 56
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "body > header > div:nth-of-type(1) > div > nav > a:nth-of-type(6)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "body > header > div:nth-of-type(2) > div > a:nth-of-type(10)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "booking",
+  "text": "Fazem orçamentos gratuitos?",
+  "selector": "#faq-btn-6",
+  "rect": {
+   "x": 17,
+   "y": 8259.75,
+   "width": 356,
+   "height": 68
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c11",
+  "kind": "contact",
+  "text": "Contactos",
+  "selector": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div > div:nth-of-type(2) > a:nth-of-type(1)",
+  "rect": {
+   "x": 204,
+   "y": 10150.75,
+   "width": 170,
+   "height": 17.546875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c12",
+  "kind": "jsonld",
+  "text": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Electrician\",\n  \"name\": \"Eletricista Carlos & F\",\n  \"image\": \"https://eletricistacarlos.pt/preview.jpg\",\n  \"telephone\": \"+351 910 393 176\",\n  \"url\": \"",
+  "selector": "head > script:nth-of-type(2)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c13",
+  "kind": "jsonld",
+  "text": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [\n    {\n      \"@type\": \"Question\",\n      \"name\": \"Quanto tempo demora a chegar um eletricista?\",\n      \"acceptedAnswer\": {\n ",
+  "selector": "head > script:nth-of-type(3)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]

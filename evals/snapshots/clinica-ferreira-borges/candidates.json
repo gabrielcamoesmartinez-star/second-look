@@ -1,0 +1,226 @@
+[
+ {
+  "id": "c1",
+  "kind": "tel",
+  "text": "+351 935 189 807",
+  "selector": "header > div:nth-of-type(1) > div > div > div:nth-of-type(1) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c2",
+  "kind": "tel",
+  "text": "tel:+351935189807",
+  "selector": "body > div:nth-of-type(2) > div:nth-of-type(2) > nav > div:nth-of-type(2) > a:nth-of-type(2)",
+  "rect": {
+   "x": 24,
+   "y": 639.375,
+   "width": 342,
+   "height": 44
+  },
+  "visible": false,
+  "covered": true
+ },
+ {
+  "id": "c3",
+  "kind": "tel",
+  "text": "Call the clinic",
+  "selector": "div:nth-of-type(1) > section > div > ul > li:nth-of-type(1) > a",
+  "rect": {
+   "x": 41,
+   "y": 2002.78125,
+   "width": 117.296875,
+   "height": 27.796875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c4",
+  "kind": "tel",
+  "text": "tel:+351935189807",
+  "selector": "section > div > div > div > div:nth-of-type(2) > a:nth-of-type(2)",
+  "rect": {
+   "x": 124.96875,
+   "y": 9258.234375,
+   "width": 140.0625,
+   "height": 52
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c5",
+  "kind": "tel",
+  "text": "+351 935 189 807",
+  "selector": "div:nth-of-type(1) > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+  "rect": {
+   "x": 24,
+   "y": 10300.78125,
+   "width": 342,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c6",
+  "kind": "contact",
+  "text": "Contact",
+  "selector": "body > header > div:nth-of-type(2) > div > nav > a:nth-of-type(3)",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c7",
+  "kind": "booking",
+  "text": "Book Appointment",
+  "selector": "header > div:nth-of-type(2) > div > div > div:nth-of-type(2) > a",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c8",
+  "kind": "booking",
+  "text": "Book Appointment",
+  "selector": "section > div:nth-of-type(4) > div:nth-of-type(1) > div > div:nth-of-type(4) > a:nth-of-type(1)",
+  "rect": {
+   "x": 16,
+   "y": 444.34375,
+   "width": 240.53125,
+   "height": 52
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c9",
+  "kind": "booking",
+  "text": "Book a first consultation",
+  "selector": "div:nth-of-type(1) > section > div > ul > li:nth-of-type(2) > a",
+  "rect": {
+   "x": 41,
+   "y": 2333.34375,
+   "width": 193.5625,
+   "height": 27.796875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c10",
+  "kind": "booking",
+  "text": "Book a sleep consultation",
+  "selector": "div:nth-of-type(1) > section > div > ul > li:nth-of-type(6) > a",
+  "rect": {
+   "x": 41,
+   "y": 3820.734375,
+   "width": 205.09375,
+   "height": 27.796875
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c11",
+  "kind": "booking",
+  "text": "Book Appointment",
+  "selector": "body > a:nth-of-type(2)",
+  "rect": {
+   "x": 172.203125,
+   "y": 780,
+   "width": 201.796875,
+   "height": 48
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c12",
+  "kind": "contact",
+  "text": "Contact",
+  "selector": "div:nth-of-type(1) > div > div:nth-of-type(2) > ul > li:nth-of-type(7) > a",
+  "rect": {
+   "x": 24,
+   "y": 9867.96875,
+   "width": 58.015625,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c13",
+  "kind": "booking",
+  "text": "Complaints Book",
+  "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > span:nth-of-type(4) > a",
+  "rect": {
+   "x": 154.453125,
+   "y": 10593.78125,
+   "width": 121.21875,
+   "height": 20
+  },
+  "visible": true,
+  "covered": false
+ },
+ {
+  "id": "c14",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@type\":[\"Dentist\",\"MedicalClinic\"],\"@id\":\"https://clinicaferreiraborges.pt\",\"name\":\"Clínica Dentária Ferreira Borges\",\"alternateName\":\"CFB\",\"url\":\"https://clinicaferr",
+  "selector": "#organization-schema",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c15",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Physician\",\"@id\":\"https://clinicaferreiraborges.pt/#anna-carolina-ribeiro\",\"name\":\"Dra. Anna Carolina Ribeiro\",\"jobTitle\":\"Dentist\",\"image\":\"https:",
+  "selector": "#physician-schema",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ },
+ {
+  "id": "c16",
+  "kind": "jsonld",
+  "text": "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"How much is the first consultation at Clínica Ferreira Borges?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"",
+  "selector": "#home-faq-schema",
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  },
+  "visible": false,
+  "covered": false
+ }
+]
