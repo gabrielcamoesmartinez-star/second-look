@@ -54,7 +54,7 @@ export const CHECKS: readonly CheckDefinition[] = [
     category: 'enquiry',
     source: 'ai',
     aiQuestion:
-      'Looking at the first mobile screen, is there ONE clearly dominant call to action (e.g. one prominent button), rather than none or several competing equally?',
+      'Looking at the first mobile screen, is there ONE clearly dominant call to action (e.g. one prominent button), rather than none or several competing equally? A main button with a visibly quieter secondary one (outlined, smaller or plainer) still passes. The same action shown twice (e.g. a floating copy of the main button) is not competing. Fail when two or more different actions look equally important, or when there is no clear action.',
   },
   {
     id: 'location_stated',
