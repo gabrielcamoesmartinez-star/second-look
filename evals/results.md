@@ -1,8 +1,8 @@
 # Eval results
 
-Run: 2026-12-10T20:51:05.494Z · model `claude-haiku-5-5` · 17 snapshots (17 with labels)
+Run: 2026-12-10T20:54:05.827Z · model `claude-haiku-5-5` · 17 snapshots (17 with labels)
 
-Cost: $0.0155 for 17 calls (92631 input / 12410 output tokens) · $0.00091 per site
+Cost: $0.0157 for 17 calls (93362 input / 12722 output tokens) · $0.00092 per site
 Invalid AI output after retry: 0 · needed a retry: 0
 
 Labels: 17 × DRAFT by Claude, not yet checked by Gabriel
@@ -13,11 +13,11 @@ Labels: 17 × DRAFT by Claude, not yet checked by Gabriel
 | Check | Source | Accuracy (decided vs labels) | Labelled | Unsure (labelled) | Unsure (all) |
 |---|---|---|---|---|---|
 | Tap-to-call in the first screen | rule | 100% | 17 | 0% | 0% |
-| Booking, quote or contact action in the first screen | rule+ai | 100% | 17 | 12% | 12% |
-| One clear primary call to action | ai | 85% | 17 | 24% | 24% |
-| Location or service area stated | ai | 100% | 16 | 0% | 0% |
-| Reviews, ratings or trust signals visible | rule+ai | 100% | 16 | 0% | 6% |
-| Opening hours visible | rule+ai | 87% | 15 | 0% | 0% |
+| Booking, quote or contact action in the first screen | rule+ai | 100% | 17 | 6% | 6% |
+| One clear primary call to action | ai | 79% | 17 | 18% | 18% |
+| Location or service area stated | ai | 100% | 16 | 6% | 6% |
+| Reviews, ratings or trust signals visible | rule+ai | 100% | 16 | 13% | 12% |
+| Opening hours visible | rule+ai | 100% | 15 | 0% | 0% |
 | Contact form has 4 fields or fewer | rule | — | 0 | — | 76% |
 | LocalBusiness structured data | rule | — | 0 | — | 0% |
 
@@ -29,24 +29,24 @@ The AI always picks pass or fail; below the threshold the answer is shown as uns
 
 | Threshold | Booking, quote or contact action in the first screen | One clear primary call to action | Location or service area stated | Reviews, ratings or trust signals visible | Opening hours visible |
 |---|---|---|---|---|---|
-| 0.5 | 100% · 6% unsure | 82% · 0% unsure | 100% · 0% unsure | 100% · 0% unsure | 87% · 0% unsure |
-| 0.6 | 100% · 6% unsure | 82% · 0% unsure | 100% · 0% unsure | 100% · 0% unsure | 87% · 0% unsure |
-| 0.7 (live) | 100% · 12% unsure | 85% · 24% unsure | 100% · 0% unsure | 100% · 0% unsure | 87% · 0% unsure |
-| 0.8 | 100% · 18% unsure | 88% · 53% unsure | 100% · 0% unsure | 100% · 13% unsure | 87% · 0% unsure |
+| 0.5 | 100% · 0% unsure | 82% · 0% unsure | 100% · 0% unsure | 100% · 0% unsure | 100% · 0% unsure |
+| 0.6 | 100% · 6% unsure | 81% · 6% unsure | 100% · 0% unsure | 100% · 0% unsure | 100% · 0% unsure |
+| 0.7 (live) | 100% · 6% unsure | 79% · 18% unsure | 100% · 6% unsure | 100% · 13% unsure | 100% · 0% unsure |
+| 0.8 | 100% · 6% unsure | 88% · 53% unsure | 100% · 6% unsure | 100% · 13% unsure | 100% · 0% unsure |
 
 ## Where the run and the labels differ
 
-4 wrong · 6 unsure. Either the checker or the label is wrong: open the snapshot and the label file for each one.
+3 wrong · 7 unsure. Either the checker or the label is wrong: open the snapshot and the label file for each one.
 
 | Check | Site | Label | Run said | AI leaned (confidence) | Evidence from the run |
 |---|---|---|---|---|---|
-| Booking, quote or contact action in the first screen | barberhood | fail | unsure | pass (0.60) | Visible button 'ENTRAR NA BARBEARIA' on the first screen. It likely leads to bookings, but no candidate element matches it. |
-| Booking, quote or contact action in the first screen | clinica-medis | pass | unsure | pass (0.60) | Header shows a calendar icon beside PT \| EN and the menu; the candidate list marks 'Marcar Consulta' as a first-screen booking element. |
-| One clear primary call to action | clinica-ferreira-borges | pass | fail | — | Two 'Book Appointment' actions are visible on the first screen (hero button and floating bar), plus an 'Our Treatments' button competing for attention. |
-| One clear primary call to action | rei-da-canalizacao | pass | fail | — | Two full-width buttons of near-equal prominence: solid blue "Ligar: 916 232 709" and outlined "Pedir um orçamento", so no single dominant CTA. |
-| One clear primary call to action | clinica-das-conchas | pass | unsure | pass (0.60) | "MARCAÇÃO ONLINE" is the largest solid button on screen. The phone and map icons are smaller secondary controls, and the WhatsApp button is a floating icon. |
-| One clear primary call to action | eletricista-carlos | fail | unsure | fail (0.60) | Two large full-width buttons compete: yellow 'LIGAR AGORA' and green 'FALAR PELO WHATSAPP', plus floating call and WhatsApp buttons. |
-| One clear primary call to action | neuroclin | pass | unsure | fail (0.60) | Two booking buttons are visible on the first screen (MARCAÇÕES header button and FAZER MARCAÇÃO), plus a chat bubble widget, so no single dominant CTA is clearl |
-| One clear primary call to action | novaphysio | pass | unsure | pass (0.60) | The hero has one prominent 'Quem Somos' pill button with an arrow. The menu button is secondary, and no candidate elements were provided to cite. |
-| Opening hours visible | clinica-girassol | fail | pass | — | Page text lists class times: 'Biodanza Quartas: 20 às 22h, Sextas: 19h30 às 21h30' and 'Yoga Quartas: 19h às 20h, Quintas: 19h30 às 20h30'. |
-| Opening hours visible | rei-da-canalizacao | pass | fail | — | Visible text shows "Atendimento 24h" and "Atendimento urgente" but no explicit days and times of opening; only structured data mentions opening hours. |
+| Booking, quote or contact action in the first screen | barberhood | fail | unsure | fail (0.50) | The first screen shows an 'ENTRAR NA BARBEARIA' button, but it is not clearly a booking action. No booking, quote or contact candidate is visible on the first s |
+| One clear primary call to action | bichomix | pass | fail | — | "Marcar Consulta" is a solid yellow button, but "Ver unidades e horários" is an equally large outlined button below it, plus a prominent emergency phone banner, |
+| One clear primary call to action | clinica-ferreira-borges | pass | fail | — | Two 'Book Appointment' actions are visible on the first screen (hero button and floating pill), alongside the 'Our Treatments' button, so the primary CTA is dup |
+| One clear primary call to action | rei-da-canalizacao | pass | fail | — | Two full-width buttons compete: "Ligar: 916 232 709" (filled gradient) and "Pedir um orçamento" (outlined), both prominent. |
+| One clear primary call to action | clinica-das-conchas | pass | unsure | pass (0.60) | The "MARCAÇÃO ONLINE" button is the most prominent button; the phone and map icons and WhatsApp icon are secondary. |
+| One clear primary call to action | neuroclin | pass | unsure | pass (0.55) | The large blue "MARCAÇÕES" button dominates the header. A second "FAZER MARCAÇÃO" link sits at the bottom, but both lead to booking, so one action leads. |
+| One clear primary call to action | novaphysio | pass | unsure | pass (0.60) | One prominent outlined 'Quem Somos' button with a purple arrow circle is the only call to action on the first screen. |
+| Location or service area stated | clinica-girassol | fail | unsure | fail (0.60) | The visible text names the clinic but gives no town, city, region or address. Only a phone number and email appear, with no location. |
+| Reviews, ratings or trust signals visible | chaves-expresso | fail | unsure | fail (0.60) | No stars, testimonials or review text appear in the screenshot or visible text. Only structured data contains an AggregateRating, which is not visible on the pa |
+| Reviews, ratings or trust signals visible | clinica-medis | fail | unsure | fail (0.60) | No star ratings, testimonials or awards appear. The only nearby text is 'Acordos com o SNS, a ADSE e principais seguradoras', which is an agreements statement r |
