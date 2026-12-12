@@ -10,6 +10,7 @@ import { Login } from './pages/Login.tsx';
 import { Report } from './pages/Report.tsx';
 import { Running } from './pages/Running.tsx';
 import { Shared } from './pages/Shared.tsx';
+import { Print } from './pages/Print.tsx';
 import './index.css';
 
 function App() {
@@ -33,6 +34,8 @@ function App() {
             <Route path="/audits" element={<RequireAuth><Audits /></RequireAuth>} />
             <Route path="/audits/:id/running" element={<RequireAuth><Running /></RequireAuth>} />
             <Route path="/audits/:id" element={<RequireAuth><Report /></RequireAuth>} />
+            {/* Not behind RequireAuth: the worker opens it with a print token. */}
+            <Route path="/audits/:id/print" element={<Print />} />
             <Route path="/r/:shareToken" element={<Shared />} />
             <Route
               path="*"

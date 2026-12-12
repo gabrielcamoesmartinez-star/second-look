@@ -18,6 +18,7 @@ import { createSafeFetch, type SafeFetch } from '../src/net/safeFetch.ts';
 import type { AuditPatch, AuditRecord, BlobStore, PageSpeedClient, StepUpdate, Store } from '../src/ports.ts';
 import { runAudit } from '../src/pipeline/run.ts';
 import { BROWSER_ARGS } from '../src/pipeline/capture.ts';
+import { createPdfRenderer, type PdfRenderer } from '../src/pipeline/pdf.ts';
 
 const sharedFixtures = join(__dirname, '..', '..', '..', 'packages', 'shared', 'test', 'fixtures');
 const goodHtml = readFileSync(join(sharedFixtures, 'good.html'), 'utf8');
@@ -233,8 +234,9 @@ class MemoryBlobs implements BlobStore {
 
 const okPsi: PageSpeedClient = { run: async () => psiFixture };
 
-async function audit(url: string, pagespeed: PageSpeedClient = okPsi, opts: { ai?: AiClient | null; spend?: number; budget?: number } = {}) {
+async function audit(url: string, pagespeed: PageSpeedClient = okPsi, opts: { ai?: AiClient | null; spend?: number; budget?: number; pdf?: PdfRenderer; onStore?: (s: MemoryStore) => void } = {}) {
   const store = new MemoryStore();
+  opts.onStore?.(store);
   store.spend = opts.spend ?? 0;
   const blobs = new MemoryBlobs();
   store.audits.set('a1', { id: 'a1', user_id: 'u1', input_url: url, status: 'queued' });
@@ -252,6 +254,7 @@ async function audit(url: string, pagespeed: PageSpeedClient = okPsi, opts: { ai
     ai: opts.ai === undefined ? fakeAi() : opts.ai,
     pricing: { inputPerMTok: 0.1, outputPerMTok: 0.5 },
     dailyAiBudgetUsd: opts.budget ?? 0.5,
+    ...(opts.pdf ? { pdf: opts.pdf } : {}),
   });
   return { outcome, store, blobs, record: store.audits.get('a1')! };
 }
@@ -515,5 +518,62 @@ describe('checklist, scoring and summary', () => {
     expect(store.checks).toHaveLength(8);
     expect(store.steps.get('checklist_ai')?.error_code).toBe('ai_failed');
     expect(record.status).toBe('partial');
+  }, 30_000);
+});
+
+describe('PDF export', () => {
+  // Like the worker: a separate browser without the capture browser's dead proxy.
+  let plain: Browser | undefined;
+  const plainBrowser = async () => (plain ??= await chromium.launch({ args: ['--disable-dev-shm-usage'] }));
+  afterAll(async () => { await plain?.close(); });
+
+  it('renders after the summary, with a live token, stores report.pdf, then clears the token', async () => {
+    const seen: Array<{ token: string; summary: unknown; stored: unknown; expires: unknown }> = [];
+    let live: MemoryStore | undefined;
+    const pdf: PdfRenderer = {
+      render: async (_id, token) => {
+        const rec = live!.audits.get('a1')!;
+        seen.push({ token, summary: rec.summary, stored: rec.print_token, expires: rec.print_token_expires_at });
+        return Buffer.from('%PDF-1.4 fake');
+      },
+    };
+    const { record, blobs } = await audit(`http://${hosts.good}/`, okPsi, { pdf, onStore: (s) => (live = s) });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.token).toMatch(/^[0-9a-f]{64}$/);
+    expect(seen[0]!.stored).toBe(seen[0]!.token);
+    expect(typeof seen[0]!.summary).toBe('string');
+    expect(Date.parse(String(seen[0]!.expires))).toBeGreaterThan(Date.now());
+    expect(record.pdf_path).toBe('u1/a1/report.pdf');
+    expect(blobs.files.get('u1/a1/report.pdf')?.toString()).toBe('%PDF-1.4 fake');
+    expect(record.print_token).toBeNull();
+    expect(record.print_token_expires_at).toBeNull();
+  }, 30_000);
+
+  it('a failed PDF does not fail the audit', async () => {
+    const { outcome, record, blobs } = await audit(`http://${hosts.good}/`, okPsi, { pdf: { render: async () => { throw new Error('print page down'); } } });
+    expect(outcome).toBe('complete');
+    expect(record.pdf_path ?? null).toBeNull();
+    expect(blobs.files.has('u1/a1/report.pdf')).toBe(false);
+    expect(record.print_token).toBeNull();
+  }, 30_000);
+
+  it('real render: opens the print page with the token and returns an A4 PDF', async () => {
+    let gotUrl = '';
+    const host = await serve((req, res) => {
+      gotUrl = req.url ?? '';
+      res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><html><body><div data-print-ready="true"><h1>Second Look</h1><p>Score 72/100</p></div></body></html>');
+    });
+    const renderer = createPdfRenderer({ siteUrl: `http://${host}/`, getBrowser: plainBrowser });
+    const buf = await renderer.render('a1', 'f'.repeat(64));
+    expect(gotUrl).toBe(`/audits/a1/print?t=${'f'.repeat(64)}`);
+    expect(buf.subarray(0, 4).toString()).toBe('%PDF');
+  }, 30_000);
+
+  it('real render: the print page reporting an error throws', async () => {
+    const host = await serve((_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><html><body><div data-print-error="true">Not available</div></body></html>');
+    });
+    const renderer = createPdfRenderer({ siteUrl: `http://${host}`, getBrowser: plainBrowser });
+    await expect(renderer.render('a1', 'f'.repeat(64))).rejects.toThrow(/could not load/);
   }, 30_000);
 });
