@@ -24,8 +24,10 @@ export function Account() {
       setBusy(false);
       return;
     }
-    await supabase.auth.signOut();
+    // Leave the signed-in page first: signing out on /account would send us to /login.
     navigate('/account-deleted', { replace: true });
+    // The user no longer exists, so only clear the session in this browser.
+    await supabase.auth.signOut({ scope: 'local' });
   }
 
   return (
