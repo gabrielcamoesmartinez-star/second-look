@@ -22,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header>
-        <div className="mx-auto flex max-w-[1280px] items-center gap-7 px-5 py-4 sm:px-10 sm:py-5">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-5 py-4 sm:gap-7 sm:px-10 sm:py-5">
           <Link to="/audits" aria-label="Second Look, your audits" className="rounded-md">
             <Wordmark />
           </Link>
@@ -32,7 +32,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <PillLink to="/audits">Audits</PillLink>
                 <PillLink to="/account">Account</PillLink>
               </nav>
-              <div className="ml-auto flex items-center gap-4">
+              <div className="ml-auto flex items-center gap-3 sm:gap-4">
                 <QuotaMeter />
                 <AccountMenu email={session.user.email ?? ''} />
               </div>
@@ -70,11 +70,11 @@ function QuotaMeter() {
   const used = limit - remaining;
   return (
     <p
-      className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[.06em] text-muted sm:text-xs"
+      className="flex items-center gap-2.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[.06em] text-muted sm:text-xs"
       aria-label={`${remaining} of ${limit} audits left today`}
     >
       <span className="hidden sm:inline" aria-hidden="true">Today</span>
-      <span className="inline-flex gap-[3px]" aria-hidden="true">
+      <span className="inline-flex gap-[3px] max-[400px]:hidden" aria-hidden="true">
         {Array.from({ length: limit }, (_, i) => (
           <span key={i} className={`h-1 w-3.5 rounded-sm ${i < used ? 'bg-white/[.14]' : 'bg-link'}`} />
         ))}
