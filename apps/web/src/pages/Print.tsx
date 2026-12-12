@@ -40,10 +40,10 @@ export function Print() {
   const top = fixes.slice(0, 3);
 
   return (
-    <main data-print-ready="true" className="mx-auto max-w-[180mm] bg-white px-0 py-0 text-[11pt] leading-relaxed text-black">
-      <style>{'@page { size: A4; margin: 16mm 15mm; } html, body { background: #fff; }'}</style>
+    <main data-print-ready="true" className="mx-auto w-full max-w-[174mm] bg-white px-6 py-8 text-[11pt] leading-relaxed text-black print:max-w-none print:px-0.5 print:py-0">
+      <style>{':root { color-scheme: light; } @page { size: A4; margin: 18mm 20mm 16mm; } html, body { background: #fff; margin: 0; }'}</style>
 
-      <header className="flex items-baseline justify-between border-b border-black/20 pb-3">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-black/20 pb-3">
         <p className="text-[13pt] font-medium">
           Second Look <span className="text-black/50">·</span> <span className="font-mono text-[9pt] uppercase tracking-wider">by GC Studio</span>
         </p>
@@ -89,7 +89,7 @@ export function Print() {
       )}
 
       <section className="mt-8">
-        <h2 className="text-[13pt] font-medium">The 3 changes that matter most</h2>
+        <h2 className="text-[13pt] font-medium">{top.length === 0 ? 'What to change' : top.length === 1 ? 'The change that matters most' : `The ${top.length} changes that matter most`}</h2>
         {top.length === 0 ? (
           <p className="mt-2 text-black/70">Nothing to fix from these checks.</p>
         ) : (

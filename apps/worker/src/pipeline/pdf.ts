@@ -14,7 +14,7 @@ export function createPdfRenderer(opts: { getBrowser: () => Promise<Browser>; si
   return {
     async render(auditId, printToken, signal) {
       const browser = await opts.getBrowser();
-      const context = await browser.newContext({ viewport: { width: 794, height: 1123 }, javaScriptEnabled: true });
+      const context = await browser.newContext({ viewport: { width: 643, height: 1000 }, javaScriptEnabled: true });
       const abort = () => void context.close().catch(() => undefined);
       signal?.addEventListener('abort', abort, { once: true });
       try {
@@ -23,7 +23,8 @@ export function createPdfRenderer(opts: { getBrowser: () => Promise<Browser>; si
         const el = await page.waitForSelector('[data-print-ready], [data-print-error]', { timeout });
         if ((await el.getAttribute('data-print-error')) !== null) throw new Error('The print page could not load the report.');
         await page.emulateMedia({ media: 'print' });
-        return await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
+        // Margins set here as well: Chromium doesn't reliably apply @page margins when printing.
+        return await page.pdf({ format: 'A4', printBackground: true, margin: { top: '18mm', bottom: '16mm', left: '20mm', right: '20mm' } });
       } finally {
         signal?.removeEventListener('abort', abort);
         await context.close().catch(() => undefined);
