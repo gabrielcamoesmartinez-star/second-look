@@ -130,3 +130,13 @@ export async function signedArtifactUrl(path: string): Promise<string | null> {
 }
 
 export const TERMINAL = new Set(['complete', 'partial', 'failed', 'cancelled']);
+
+/** Signed URLs for several stored files in one request; missing or failed paths are left out. */
+export async function signedArtifactUrls(paths: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (paths.length === 0) return out;
+  const { data, error } = await supabase.storage.from('audit-artifacts').createSignedUrls(paths, 600);
+  if (error || !data) return out;
+  for (const d of data) if (d.path && d.signedUrl && !d.error) out.set(d.path, d.signedUrl);
+  return out;
+}

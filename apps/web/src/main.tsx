@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout.tsx';
 import { AuthProvider, RequireAuth } from './lib/auth.tsx';
+import { QuotaProvider } from './lib/quota.tsx';
 import { isConfigured } from './lib/supabase.ts';
 import { AuthCallback } from './pages/AuthCallback.tsx';
 import { Audits } from './pages/Audits.tsx';
@@ -12,6 +13,10 @@ import { Running } from './pages/Running.tsx';
 import { Shared } from './pages/Shared.tsx';
 import { Print } from './pages/Print.tsx';
 import { Account, AccountDeleted } from './pages/Account.tsx';
+import '@fontsource-variable/inter';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import './index.css';
 
 function App() {
@@ -25,6 +30,7 @@ function App() {
   }
   return (
     <AuthProvider>
+      <QuotaProvider>
       <BrowserRouter>
         <Layout>
           <Routes>
@@ -52,6 +58,7 @@ function App() {
           </Routes>
         </Layout>
       </BrowserRouter>
+      </QuotaProvider>
     </AuthProvider>
   );
 }

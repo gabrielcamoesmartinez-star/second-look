@@ -66,10 +66,14 @@ async function startAudit(page: Page, url: string) {
 test('signed in, a new user sees the empty audits page and their quota', async ({ page }) => {
   await signIn(page);
   await page.goto('/audits');
-  await expect(page.getByRole('heading', { name: 'Audits' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Where is this site losing enquiries?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Account menu' }).click();
   await expect(page.getByText(email)).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByText('No audits yet.')).toBeVisible();
-  await expect(page.getByText(/^3 of 3 audits left today$/)).toBeVisible();
+  await expect(page.getByLabel('3 of 3 audits left today')).toBeVisible();
+  // Before the first audit, the hero shows the labelled example.
+  await expect(page.getByText('Example', { exact: true })).toBeVisible();
 });
 
 test('audit the fixture site: running steps, report, PDF', async ({ page, baseURL }) => {
