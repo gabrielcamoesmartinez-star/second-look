@@ -1,22 +1,26 @@
 const STYLES: Record<string, string> = {
-  complete: 'text-pass border-pass/40',
-  done: 'text-pass border-pass/40',
-  pass: 'text-pass border-pass/40',
-  partial: 'text-warn border-warn/40',
-  retrying: 'text-warn border-warn/40',
-  running: 'text-link border-link/40',
-  queued: 'text-muted border-line',
-  skipped: 'text-muted border-line border-dashed',
-  failed: 'text-fail border-fail/40',
-  fail: 'text-fail border-fail/40',
-  cancelled: 'text-muted border-line',
+  complete: 'bg-pass/[.12] text-pass',
+  done: 'bg-pass/[.12] text-pass',
+  pass: 'bg-pass/[.12] text-pass',
+  partial: 'bg-warn/[.12] text-warn',
+  retrying: 'bg-warn/[.12] text-warn',
+  unsure: 'bg-warn/[.12] text-warn',
+  running: 'bg-link/[.12] text-link',
+  queued: 'bg-white/[.07] text-[#a3a3a3]',
+  skipped: 'bg-white/[.07] text-[#a3a3a3]',
+  failed: 'bg-fail/[.12] text-fail',
+  fail: 'bg-fail/[.12] text-fail',
+  cancelled: 'bg-white/[.07] text-[#a3a3a3]',
 };
 
 /** Colour is never the only signal: the label is always shown. */
 export function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={`inline-block rounded border px-2 py-0.5 font-mono text-xs uppercase tracking-wider ${STYLES[status] ?? 'text-muted border-line'}`}>
-      {status}
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${STYLES[status] ?? 'bg-white/[.07] text-muted'}`}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+      {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
   );
 }
