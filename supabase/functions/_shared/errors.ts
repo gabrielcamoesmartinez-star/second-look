@@ -21,6 +21,7 @@ export const ErrorCode = z.enum([
   'cancelled',
   'not_found',
   'not_running',
+  'audit_running',
   'unauthorized',
   'internal',
 ]);
@@ -47,6 +48,7 @@ export const ERROR_COPY: Record<ErrorCode, { message: string; action: string }> 
   cancelled: { message: 'This audit was cancelled.', action: 'Run it again when you are ready.' },
   not_found: { message: "We couldn't find that audit.", action: 'Go back to your audits.' },
   not_running: { message: 'This audit has already finished, so it can no longer be cancelled.', action: 'Open the report.' },
+  audit_running: { message: 'You have an audit running, so your account can’t be deleted yet.', action: 'Wait for it to finish or cancel it, then try again.' },
   unauthorized: { message: 'Please sign in again.', action: 'Sign in with your email.' },
   internal: { message: 'Something went wrong on our side.', action: 'Try again. If it keeps happening, let us know.' },
 };

@@ -42,6 +42,10 @@ export type CreateAuditResponse = z.infer<typeof CreateAuditResponse>;
 export const CancelAuditRequest = z.object({ auditId: z.string().uuid() });
 export type CancelAuditRequest = z.infer<typeof CancelAuditRequest>;
 
+/** The user types DELETE to confirm; anything else is refused. */
+export const DeleteAccountRequest = z.object({ confirm: z.literal('DELETE') });
+export type DeleteAccountRequest = z.infer<typeof DeleteAccountRequest>;
+
 export const ApiResult = z.union([
   z.object({ ok: z.literal(true) }),
   z.object({ ok: z.literal(false), code: z.string(), message: z.string() }),
