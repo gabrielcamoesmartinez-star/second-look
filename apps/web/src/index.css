@@ -117,7 +117,21 @@
   html { zoom: 1.75; }
 }
 
+/* Light band passing over the captured screen while the AI reads it. */
+.scan-sweep {
+  top: -90px;
+  background: linear-gradient(180deg, transparent, rgba(201, 214, 255, 0.22), transparent);
+  box-shadow: 0 1px 0 rgba(201, 214, 255, 0.6);
+  animation: scan 2.8s ease-in-out infinite;
+}
+@keyframes scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(560px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .scan-sweep { display: none; }
+
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
