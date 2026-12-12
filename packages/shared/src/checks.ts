@@ -24,6 +24,8 @@ export interface CheckDefinition {
   name: string;
   /** One line: why it matters to an owner. Used on the landing page and the report. */
   reason: string;
+  /** Fixed wording for a failure, naming the problem (not the check). Never model-written. */
+  problem: string;
   category: CheckCategory;
   source: CheckSource;
   /** What the AI is asked, for checks the AI takes part in. */
@@ -33,6 +35,7 @@ export interface CheckDefinition {
 export const CHECKS: readonly CheckDefinition[] = [
   {
     id: 'tap_to_call_first_screen',
+    problem: 'No tap-to-call in the first screen',
     name: 'Tap-to-call in the first screen',
     reason: 'Most local enquiries start on a phone; a number people can tap gets calls.',
     category: 'enquiry',
@@ -40,6 +43,7 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'booking_first_screen',
+    problem: 'No booking or contact action in the first screen',
     name: 'Booking, quote or contact action in the first screen',
     reason: 'Visitors decide in seconds; the next step should be visible without scrolling.',
     category: 'enquiry',
@@ -49,6 +53,7 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'single_primary_cta',
+    problem: 'No single main button stands out',
     name: 'One clear primary call to action',
     reason: 'One obvious next step converts better than several competing ones.',
     category: 'enquiry',
@@ -58,6 +63,7 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'location_stated',
+    problem: "Doesn't say where it works",
     name: 'Location or service area stated',
     reason: 'People and search engines need to know you serve their area.',
     category: 'local_visibility',
@@ -66,6 +72,7 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'reviews_visible',
+    problem: 'No reviews or ratings on show',
     name: 'Reviews, ratings or trust signals visible',
     reason: 'Visible reviews reassure first-time visitors that others chose you.',
     category: 'local_visibility',
@@ -75,6 +82,7 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'hours_visible',
+    problem: 'Opening hours not shown',
     name: 'Opening hours visible',
     reason: 'Hours answer "can I call or visit now?" before people give up.',
     category: 'local_visibility',
@@ -84,6 +92,7 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'short_contact_form',
+    problem: 'Contact form asks for too much',
     name: 'Contact form has 4 fields or fewer',
     reason: 'Every extra field loses people; short forms get more enquiries.',
     category: 'enquiry',
@@ -91,6 +100,7 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'local_business_schema',
+    problem: 'No LocalBusiness structured data',
     name: 'LocalBusiness structured data',
     reason: 'Structured data helps Google show your business details in search and Maps.',
     category: 'local_visibility',

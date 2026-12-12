@@ -323,3 +323,32 @@ describe('stage 3: print token', () => {
     expect(await read(t)).toBeNull();
   });
 });
+
+describe('stage 4: list_sites', () => {
+  it('groups all of the caller’s runs by site, newest site first, and sees only their own', async () => {
+    const u = (await db.query(`insert into auth.users (email) values ('ls1@t.local') returning id`)).rows[0].id;
+    const other = (await db.query(`insert into auth.users (email) values ('ls2@t.local') returning id`)).rows[0].id;
+    const add = async (owner: string, url: string, status: string, score: number | null, minutesAgo: number) =>
+      db.query(
+        `insert into audits (user_id, input_url, status, score, screenshot_path, created_at) values ($1, $2, $3, $4, $5, now() - make_interval(mins => $6))`,
+        [owner, url, status, score, score === null ? null : `${owner}/x/shot.png`, minutesAgo],
+      );
+    // 60 runs of one site, so a 50-row page would have hidden the second site.
+    for (let i = 0; i < 60; i++) await add(u, i % 2 ? 'https://www.A.example/' : 'http://a.example', 'complete', 50 + i % 10, 100 + i);
+    await add(u, 'https://b.example/path/', 'cancelled', null, 1000);
+    await add(u, 'https://a.example', 'cancelled', null, 5);
+    await add(other, 'https://c.example', 'complete', 90, 1);
+
+    const rows = await as('authenticated', u, async () => (await db.query('select * from list_sites()')).rows);
+    expect(rows.map((r) => r.site)).toEqual(['a.example', 'b.example/path']);
+    const a = rows[0];
+    expect(a.runs).toBe(61);
+    expect(a.latest_status).toBe('cancelled');
+    expect(Number(a.finished_score)).toBe(50);
+    expect(a.scores).toHaveLength(60);
+    expect(a.screenshot_path).toBe(`${u}/x/shot.png`);
+    expect(rows[1].finished_id).toBeNull();
+    expect(rows[1].scores).toEqual([]);
+    await expect(as('anon', null, () => db.query('select * from list_sites()'))).rejects.toThrow(/permission denied/);
+  });
+});

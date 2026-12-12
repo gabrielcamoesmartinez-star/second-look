@@ -1,4 +1,4 @@
-import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow, FlagRow, ReportData, SharedReportResponse } from '@second-look/shared';
+import { ApiResult, AuditRow, AuditStepRow, SiteRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow, FlagRow, ReportData, SharedReportResponse } from '@second-look/shared';
 import { z } from 'zod';
 import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './supabase.ts';
 
@@ -92,10 +92,24 @@ export async function getSharedReport(token: string): Promise<SharedReportRespon
 // Derived from the schema so a new column can't be validated but never fetched.
 const AUDIT_COLUMNS = Object.keys(AuditRow.shape).join(',');
 
-export async function listAudits(): Promise<AuditRow[]> {
-  const { data, error } = await supabase.from('audits').select(AUDIT_COLUMNS).order('created_at', { ascending: false }).limit(50);
+export const RUNS_PAGE = 50;
+
+/** One page of the user's runs, newest first, plus the total count. */
+export async function listAudits(offset = 0): Promise<{ rows: AuditRow[]; total: number | null }> {
+  const { data, error, count } = await supabase
+    .from('audits')
+    .select(AUDIT_COLUMNS, { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + RUNS_PAGE - 1);
   if (error) throw new Error(error.message);
-  return z.array(AuditRow).parse(data);
+  return { rows: z.array(AuditRow).parse(data), total: count };
+}
+
+/** Every site the user has audited, newest first (aggregated in the database over all runs). */
+export async function listSites(): Promise<SiteRow[]> {
+  const { data, error } = await supabase.rpc('list_sites');
+  if (error) throw new Error(error.message);
+  return z.array(SiteRow).parse(data ?? []);
 }
 
 export async function getAudit(id: string): Promise<{ audit: AuditRow | null; steps: AuditStepRow[] }> {

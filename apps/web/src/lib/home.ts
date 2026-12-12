@@ -1,4 +1,4 @@
-import { checkById, CheckId, CONFIDENCE_THRESHOLD, type AuditRow, type CheckResultRow } from '@second-look/shared';
+import { checkById, CheckId, CONFIDENCE_THRESHOLD, type CheckResultRow, type SiteRow } from '@second-look/shared';
 import type { Box } from './markers.ts';
 
 /** Score colour bands (same cut-offs as Lighthouse): 90+ good, 50–89 needs work, under 50 poor. */
@@ -9,61 +9,54 @@ export function scoreTone(score: number): Tone {
   return 'fail';
 }
 
-/** "https://www.example.pt/" → "example.pt"; keeps a path ("abrirportas.pt/lisboa"). */
+/** "https://www.example.pt/" → "example.pt"; keeps a path ("abrirportas.pt/lisboa"). Matches list_sites(). */
 export function siteLabel(url: string): string {
   return url.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').toLowerCase();
 }
 
-export interface Site {
-  key: string;
-  /** Newest first. */
-  runs: AuditRow[];
-  latest: AuditRow;
-  /** Scores of finished runs, oldest first (for the trend bars). */
-  scores: number[];
+/** Sites with a result first (newest run first), then sites that never finished (cancelled or failed only). */
+export function orderSites(sites: SiteRow[]): SiteRow[] {
+  const byLatest = (a: SiteRow, b: SiteRow) => b.latest_at.localeCompare(a.latest_at);
+  return [...sites.filter((s) => s.finished_id).sort(byLatest), ...sites.filter((s) => !s.finished_id).sort(byLatest)];
 }
 
-/** Groups audits by site, most recently audited site first. Input order doesn't matter. */
-export function groupBySite(audits: AuditRow[]): Site[] {
-  const map = new Map<string, AuditRow[]>();
-  for (const a of audits) {
-    const k = siteLabel(a.input_url);
-    map.set(k, [...(map.get(k) ?? []), a]);
-  }
-  const sites = [...map.entries()].map(([key, runs]) => {
-    runs.sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const scores = runs
-      .filter((r) => r.score !== null && (r.status === 'complete' || r.status === 'partial'))
-      .map((r) => r.score as number)
-      .reverse();
-    return { key, runs, latest: runs[0]!, scores };
-  });
-  return sites.sort((a, b) => b.latest.created_at.localeCompare(a.latest.created_at));
+/** The site whose newest finished audit (with a screenshot) is the most recent: what the hero shows. */
+export function heroSite(sites: SiteRow[]): SiteRow | null {
+  return (
+    sites
+      .filter((s) => s.finished_id && s.screenshot_path && s.finished_at)
+      .sort((a, b) => b.finished_at!.localeCompare(a.finished_at!))[0] ?? null
+  );
+}
+
+export const isActive = (s: SiteRow) => s.latest_status === 'queued' || s.latest_status === 'running';
+
+/** Change from the first finished run to the latest. null with fewer than two scores. */
+export function trendDelta(scores: number[]): { delta: number; runs: number } | null {
+  if (scores.length < 2) return null;
+  return { delta: Math.round(scores[scores.length - 1]! - scores[0]!), runs: scores.length };
 }
 
 /** The trend bars only mean something with a few points. */
 export const MIN_RUNS_FOR_TREND = 3;
 
-/** The newest finished audit that has a screenshot: what the hero shows. */
-export function heroAudit(audits: AuditRow[]): AuditRow | null {
-  return (
-    [...audits]
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .find((a) => (a.status === 'complete' || a.status === 'partial') && a.screenshot_path !== null) ?? null
-  );
+/** Time until the daily quota resets (midnight UTC), e.g. "8 h 30 min". */
+export function untilReset(now = new Date()): string {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const mins = Math.max(1, Math.ceil((next - now.getTime()) / 60_000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
 }
 
 export interface HeroMarker {
   box: Box;
   result: 'pass' | 'fail';
-  name: string;
+  /** For a failure, the problem in fixed wording; for a pass, the check's name. */
+  label: string;
 }
 
 const ORDER = CheckId.options;
-const nameOf = (id: string) => {
-  const p = CheckId.safeParse(id);
-  return p.success ? checkById(p.data).name : id;
-};
 const sameBox = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
 /**
@@ -73,12 +66,15 @@ const sameBox = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.w === b.w &&
  */
 export function pickHeroMarkers(checks: CheckResultRow[]): HeroMarker[] {
   const usable = checks
-    .filter((c) => c.box && c.confidence >= CONFIDENCE_THRESHOLD && (c.result === 'pass' || c.result === 'fail'))
+    .filter((c) => c.box && c.confidence >= CONFIDENCE_THRESHOLD && (c.result === 'pass' || c.result === 'fail') && CheckId.safeParse(c.check_id).success)
     .sort((a, b) => ORDER.indexOf(a.check_id as CheckId) - ORDER.indexOf(b.check_id as CheckId));
   const fail = usable.find((c) => c.result === 'fail');
   const pass = usable.find((c) => c.result === 'pass' && !(fail && sameBox(c.box!, fail.box!)));
   return [fail, pass]
     .filter((c): c is CheckResultRow => c !== undefined)
-    .map((c) => ({ box: c.box!, result: c.result as 'pass' | 'fail', name: nameOf(c.check_id) }))
+    .map((c) => {
+      const def = checkById(c.check_id as CheckId);
+      return { box: c.box!, result: c.result as 'pass' | 'fail', label: c.result === 'fail' ? def.problem : def.name };
+    })
     .sort((a, b) => a.box.y - b.box.y);
 }
