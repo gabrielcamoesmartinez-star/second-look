@@ -92,7 +92,11 @@ test('audit the fixture site: running steps, report, PDF', async ({ page, baseUR
   await expect(exportButton).toBeVisible();
   // The button opens the signed report.pdf URL in a new tab. Headless Chrome may
   // download a PDF instead of showing it, so watch for the request itself.
-  const pdfRequest = page.context().waitForEvent('request', { predicate: (r) => r.url().includes('/report.pdf'), timeout: 30_000 });
+  const pdfRequest = page.context().waitForEvent('request', {
+    // The signed GET (…/report.pdf?token=…), not the POST that asks Supabase to sign it.
+    predicate: (r) => r.method() === 'GET' && /\/report\.pdf\?token=/.test(r.url()),
+    timeout: 30_000,
+  });
   await exportButton.click();
   const pdfUrl = (await pdfRequest).url();
   const res = await page.request.get(pdfUrl);
