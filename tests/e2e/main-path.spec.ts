@@ -90,11 +90,11 @@ test('audit the fixture site: running steps, report, PDF', async ({ page, baseUR
   // Export PDF opens the stored report.pdf.
   const exportButton = page.getByRole('button', { name: 'Export PDF' });
   await expect(exportButton).toBeVisible();
-  const popupPromise = page.waitForEvent('popup');
+  // The button opens the signed report.pdf URL in a new tab. Headless Chrome may
+  // download a PDF instead of showing it, so watch for the request itself.
+  const pdfRequest = page.context().waitForEvent('request', { predicate: (r) => r.url().includes('/report.pdf'), timeout: 30_000 });
   await exportButton.click();
-  const popup = await popupPromise;
-  const pdfUrl = popup.url();
-  expect(pdfUrl).toContain('/report.pdf');
+  const pdfUrl = (await pdfRequest).url();
   const res = await page.request.get(pdfUrl);
   expect(res.status()).toBe(200);
   expect((await res.body()).subarray(0, 4).toString()).toBe('%PDF');
