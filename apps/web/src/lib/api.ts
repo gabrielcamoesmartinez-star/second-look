@@ -154,3 +154,11 @@ export async function signedArtifactUrls(paths: string[]): Promise<Map<string, s
   for (const d of data) if (d.path && d.signedUrl && !d.error) out.set(d.path, d.signedUrl);
   return out;
 }
+
+const SiteRun = z.object({ id: z.string().uuid(), input_url: z.string(), score: z.coerce.number().nullable(), status: z.string(), created_at: z.string() });
+/** The user's runs, light columns only, for a report's "run N of M" line (RLS: own rows). */
+export async function listRunsLite(): Promise<z.infer<typeof SiteRun>[]> {
+  const { data, error } = await supabase.from('audits').select('id,input_url,score,status,created_at').order('created_at', { ascending: false }).limit(1000);
+  if (error) throw new Error(error.message);
+  return z.array(SiteRun).parse(data ?? []);
+}
