@@ -1,6 +1,8 @@
 import type { AuditRow, SiteRow } from '@second-look/shared';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { MIN_RUNS_FOR_TREND, scoreTone, trendDelta } from '../lib/home.ts';
+import { useCountUp, useReveal } from '../lib/motion.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 
 const TONE = { pass: 'text-pass', warn: 'text-warn', fail: 'text-fail' } as const;
@@ -19,6 +21,8 @@ export function fmtWhen(iso: string, now = new Date()): string {
 }
 
 export function Score({ score, className = '' }: { score: number | null; className?: string }) {
+  const [ref, shown] = useReveal<HTMLSpanElement>();
+  const n = useCountUp(score ?? 0, shown && score !== null);
   if (score === null) {
     return (
       <span className={`font-mono font-medium leading-none text-[#777] ${className}`} aria-label="No score">
@@ -27,8 +31,8 @@ export function Score({ score, className = '' }: { score: number | null; classNa
     );
   }
   return (
-    <span className={`font-mono font-medium leading-none tracking-[-.04em] ${TONE[scoreTone(score)]} ${className}`} aria-label={`Score ${score} out of 100`}>
-      {score}
+    <span ref={ref} className={`font-mono font-medium leading-none tracking-[-.04em] ${TONE[scoreTone(score)]} ${className}`} aria-label={`Score ${score} out of 100`}>
+      <span aria-hidden="true">{n}</span>
       <small className="text-[14px] font-normal tracking-normal text-[#8f8f8f]" aria-hidden="true">
         /100
       </small>
@@ -60,7 +64,11 @@ export function Trend({ scores, className = '' }: { scores: number[]; className?
   return (
     <span className={`flex h-[30px] items-end gap-1 ${className}`} role="img" aria-label={`Last ${last.length} scores: ${last.join(', ')}`}>
       {last.map((s, i) => (
-        <span key={i} className={`w-[9px] rounded-sm ${i === last.length - 1 ? BAR[scoreTone(s)] : 'bg-white/20'}`} style={{ height: `${Math.max(s, 6)}%` }} />
+        <span
+          key={i}
+          className={`grow-y w-[9px] rounded-sm ${i === last.length - 1 ? BAR[scoreTone(s)] : 'bg-white/20'}`}
+          style={{ height: `${Math.max(s, 6)}%`, '--i': i } as CSSProperties}
+        />
       ))}
     </span>
   );
@@ -84,11 +92,12 @@ const NO_RESULT: Record<SiteRow['latest_status'], string> = {
 
 const runsText = (n: number) => `${n} run${n === 1 ? '' : 's'}`;
 
-export function SiteCard({ site, onRerun }: { site: SiteRow; onRerun: (url: string) => void }) {
+export function SiteCard({ site, onRerun, i = 0 }: { site: SiteRow; onRerun: (url: string) => void; i?: number }) {
+  const [ref, shown] = useReveal<HTMLElement>();
   const finished = site.finished_id !== null;
   const latestDiffers = finished && site.latest_id !== site.finished_id;
   return (
-    <article className="card flex flex-col p-5" aria-label={site.site}>
+    <article ref={ref} data-shown={shown} className="reveal card flex flex-col p-5 hover:border-white/20" style={{ '--i': i % 3 } as CSSProperties} aria-label={site.site}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 truncate font-mono text-sm font-normal">{site.site}</h3>
         {(!finished || latestDiffers) && <StatusBadge status={site.latest_status} />}

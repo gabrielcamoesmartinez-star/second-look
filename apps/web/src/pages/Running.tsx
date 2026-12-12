@@ -1,10 +1,11 @@
 import { errorCopy, MAX_STEP_ATTEMPTS, MOBILE_VIEWPORT, PIPELINE_STEPS, type AuditStepRow, type StepName } from '@second-look/shared';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { LogoMark } from '../components/Logo.tsx';
 import { cancelAudit, signedArtifactUrl, TERMINAL } from '../lib/api.ts';
 import { scoreTone, siteLabel } from '../lib/home.ts';
 import { elapsed, friendlyDetail, progress, STEP_LABELS, STEP_PLANS, stepDuration, stepResult, type Result } from '../lib/running.ts';
+import { useCountUp } from '../lib/motion.ts';
 import { useLiveAudit } from '../lib/useAudit.ts';
 
 const TONE = { pass: 'text-pass', warn: 'text-warn', fail: 'text-fail' } as const;
@@ -124,10 +125,10 @@ export function Running() {
           </section>
 
           <div className="mt-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4" aria-label="Results so far">
-            <ResultCard label="Speed" result={stepResult(byStep.get('performance'))} />
-            <ResultCard label="Accessibility" result={stepResult(byStep.get('accessibility'))} />
-            <ResultCard label="Search basics" result={stepResult(byStep.get('seo'))} />
-            <ResultCard label="Enquiry checklist" result={stepResult(byStep.get('checklist_ai'))} />
+            <ResultCard i={0} label="Speed" result={stepResult(byStep.get('performance'))} />
+            <ResultCard i={1} label="Accessibility" result={stepResult(byStep.get('accessibility'))} />
+            <ResultCard i={2} label="Search basics" result={stepResult(byStep.get('seo'))} />
+            <ResultCard i={3} label="Enquiry checklist" result={stepResult(byStep.get('checklist_ai'))} />
           </div>
 
           <p className="mt-4 flex items-start gap-2 text-[13.5px] text-muted">
@@ -206,7 +207,7 @@ function Stage({ shot, site, aiReading, capturedAt }: { shot: string | null; sit
         <div className="relative overflow-hidden rounded-[32px] bg-[#111]" style={{ width: SCREEN_W, height: SCREEN_H }}>
           {shot ? (
             <>
-              <img src={shot} alt={`First screen of ${site} on a phone`} width={SCREEN_W} className="block brightness-[.62] saturate-[.8]" />
+              <img src={shot} alt={`First screen of ${site} on a phone`} width={SCREEN_W} className="fade-in block brightness-[.62] saturate-[.8]" />
               {aiReading && (
                 <>
                   <div className="scan-sweep pointer-events-none absolute inset-x-0 h-[90px]" aria-hidden="true" />
@@ -271,7 +272,7 @@ function StepItem({ name, n, step, last }: { name: StepName; n: number; step: Au
   return (
     <li data-step={name} data-status={status} className="relative grid grid-cols-[30px_1fr_auto] gap-3.5 py-3">
       {!last && <span className={`absolute bottom-[-12px] left-[14px] top-[42px] w-0.5 ${done ? 'bg-pass/35' : 'bg-white/[.08]'}`} aria-hidden="true" />}
-      <span className="relative z-[1] [&>span]:flex [&>span]:h-[30px] [&>span]:w-[30px] [&>span]:items-center [&>span]:justify-center [&>span]:rounded-full [&>span]:border [&>span]:font-mono [&>span]:text-xs" aria-hidden="true">
+      <span key={status} className={`relative z-[1] ${status === 'queued' ? '' : 'pop-in'} [&>span]:flex [&>span]:h-[30px] [&>span]:w-[30px] [&>span]:items-center [&>span]:justify-center [&>span]:rounded-full [&>span]:border [&>span]:font-mono [&>span]:text-xs`} aria-hidden="true">
         {icon}
       </span>
       <div className="min-w-0">
@@ -281,7 +282,9 @@ function StepItem({ name, n, step, last }: { name: StepName; n: number; step: Au
           {name === 'accessibility' && <Tag>same run</Tag>}
           <span className="sr-only">: {status}</span>
         </p>
-        <p className={`mt-0.5 text-[13px] ${subClass}`}>{sub}</p>
+        <p key={`${status}`} className={`fade-in mt-0.5 text-[13px] ${subClass}`}>
+          {sub}
+        </p>
       </div>
       <span className={`pt-[5px] text-right font-mono text-xs ${status === 'running' ? 'text-link' : status === 'retrying' ? 'text-warn' : 'text-muted'}`}>{time}</span>
     </li>
@@ -296,7 +299,8 @@ function Tag({ children }: { children: ReactNode }) {
   );
 }
 
-function ResultCard({ label, result }: { label: string; result: Result }) {
+function ResultCard({ label, result, i }: { label: string; result: Result; i: number }) {
+  const n = useCountUp(result.kind === 'score' ? result.value : 0, result.kind === 'score', 700);
   return (
     <div className="rounded-2xl border border-white/[.09] bg-surface px-[18px] py-4">
       <p className="font-mono text-[11px] uppercase tracking-[.06em] text-muted">{label}</p>
@@ -308,32 +312,32 @@ function ResultCard({ label, result }: { label: string; result: Result }) {
         </>
       )}
       {result.kind === 'score' && (
-        <>
+        <div className="pop-in" style={{ '--d': `${i * 60}ms` } as CSSProperties}>
           <p
             className={`mt-2 font-mono text-[34px] font-medium leading-none tracking-[-.04em] ${TONE[scoreTone((result.value / result.of) * 100)]}`}
             aria-label={`${result.value} out of ${result.of}`}
           >
-            {result.value}
+            <span aria-hidden="true">{n}</span>
             <small className="text-[13px] font-normal tracking-normal text-[#8f8f8f]" aria-hidden="true">
               /{result.of}
             </small>
           </p>
           <p className="mt-2 text-[12.5px] text-muted">{result.note}</p>
-        </>
+        </div>
       )}
       {result.kind === 'text' && (
-        <>
+        <div className="pop-in">
           <p className="mt-2 font-mono text-[34px] font-medium leading-none tracking-[-.04em] text-white">{result.text}</p>
           <p className="mt-2 text-[12.5px] text-muted">{result.note}</p>
-        </>
+        </div>
       )}
       {result.kind === 'none' && (
-        <>
+        <div className="fade-in">
           <p className="mt-2 font-mono text-[34px] font-medium leading-none text-[#777]" aria-hidden="true">
             —
           </p>
           <p className="mt-2 text-[12.5px] text-muted">{result.note}</p>
-        </>
+        </div>
       )}
     </div>
   );

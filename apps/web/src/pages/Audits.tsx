@@ -297,8 +297,8 @@ export function Audits() {
             </div>
             {shownSites.length > 0 && (
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-[18px] lg:grid-cols-3">
-                {shownSites.map((s) => (
-                  <SiteCard key={s.site} site={s} onRerun={rerun} />
+                {shownSites.map((s, i) => (
+                  <SiteCard key={s.site} site={s} onRerun={rerun} i={i} />
                 ))}
               </div>
             )}

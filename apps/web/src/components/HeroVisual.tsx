@@ -1,5 +1,5 @@
 import { MOBILE_VIEWPORT } from '@second-look/shared';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { HeroMarker } from '../lib/home.ts';
 
 // Fixed coordinate box so the leader lines land exactly on the markers.
@@ -69,15 +69,15 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
       <figure
         role="img"
         aria-label={description}
-        className="absolute m-0 rounded-[42px] p-[10px] shadow-[0_0_0_1px_rgba(255,255,255,.16),0_50px_120px_rgba(0,0,0,.85),0_0_90px_rgba(170,190,235,.16)]"
+        className="fade-up absolute m-0 rounded-[42px] p-[10px] shadow-[0_0_0_1px_rgba(255,255,255,.16),0_50px_120px_rgba(0,0,0,.85),0_0_90px_rgba(170,190,235,.16)]"
         style={{ left: PHONE_X, top: PHONE_Y, background: 'linear-gradient(145deg,#4b4b4f,#121214 40%,#2c2c30 70%,#0a0a0b)' }}
       >
         <div className="relative overflow-hidden rounded-[33px] bg-[#111]" style={{ width: SCREEN_W, height: SCREEN_H }}>
           <img src={shot} alt="" width={SCREEN_W} className="block brightness-[.3] saturate-[.5]" />
-          {markers.map((m) => {
+          {markers.map((m, i) => {
             const b = px(m);
             return (
-              <div key={m.label} className="absolute overflow-hidden rounded-[7px]" style={b}>
+              <div key={m.label} className="fade-in absolute overflow-hidden rounded-[7px]" style={{ ...b, '--d': `${500 + i * 450}ms` } as CSSProperties}>
                 <img src={shot} alt="" className="absolute max-w-none" style={{ width: SCREEN_W, left: -b.left, top: -b.top }} />
                 <div
                   className="absolute inset-0 rounded-[7px] border-2"
@@ -92,11 +92,12 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
       <svg className="pointer-events-none absolute left-0 top-0" width={W} height={H} aria-hidden="true" fill="none">
         {markers.map((m, i) => {
           const b = px(m);
+          const d = `${750 + i * 450}ms`;
           const x0 = SX + b.left + b.width;
           const y0 = SY + b.top + b.height / 2;
           const y1 = slots[i]! + LINE_OFFSET;
           return (
-            <g key={m.label}>
+            <g key={m.label} className="fade-in" style={{ '--d': d } as CSSProperties}>
               <path d={`M${x0} ${y0} H${ELBOW_X} V${y1} H${LABEL_X}`} stroke={COLOR[m.result]} strokeWidth={1.2} strokeDasharray="3 3" />
               <circle cx={x0} cy={y0} r={2.5} fill={COLOR[m.result]} />
             </g>
@@ -108,8 +109,8 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
         <div
           key={m.label}
           aria-hidden="true"
-          className="absolute flex max-w-[228px] items-start gap-2.5 rounded-xl border border-white/[.14] bg-[#0e0e10]/95 px-3.5 py-2.5 text-[13px] leading-snug shadow-[0_12px_30px_rgba(0,0,0,.5)]"
-          style={{ left: LABEL_X, top: slots[i] }}
+          className="fade-up absolute flex max-w-[228px] items-start gap-2.5 rounded-xl border border-white/[.14] bg-[#0e0e10]/95 px-3.5 py-2.5 text-[13px] leading-snug shadow-[0_12px_30px_rgba(0,0,0,.5)]"
+          style={{ left: LABEL_X, top: slots[i], '--d': `${900 + i * 450}ms` } as CSSProperties}
         >
           <span className="mt-[18px] h-2 w-2 flex-none rounded-full" style={{ background: COLOR[m.result] }} />
           <span>
@@ -119,7 +120,7 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
         </div>
       ))}
 
-      <div className="absolute w-[218px]" style={{ left: LABEL_X, top: 118 }}>
+      <div className="fade-up absolute w-[218px]" style={{ left: LABEL_X, top: 118, '--d': '300ms' } as CSSProperties}>
         {card}
       </div>
     </div>
@@ -140,10 +141,10 @@ export function MiniEvidence({ shot, site, markers }: { shot: string; site: stri
         style={{ width: MINI_W + 8, height: MINI_H + 8 }}
       >
         <img src={shot} alt="" width={MINI_W} className="block brightness-[.3] saturate-[.5]" />
-        {markers.map((m) => {
+        {markers.map((m, i) => {
           const b = { left: (m.box.x / 100) * MINI_W, top: (m.box.y / 100) * MINI_H, width: (m.box.w / 100) * MINI_W, height: (m.box.h / 100) * MINI_H };
           return (
-            <div key={m.label} className="absolute overflow-hidden rounded-[3px]" style={b}>
+            <div key={m.label} className="fade-in absolute overflow-hidden rounded-[3px]" style={{ ...b, '--d': `${400 + i * 400}ms` } as CSSProperties}>
               <img src={shot} alt="" className="absolute max-w-none" style={{ width: MINI_W, left: -b.left, top: -b.top }} />
               <div className="absolute inset-0 rounded-[3px] border-[1.5px]" style={{ borderColor: COLOR[m.result] }} />
             </div>
@@ -151,8 +152,8 @@ export function MiniEvidence({ shot, site, markers }: { shot: string; site: stri
         })}
       </figure>
       <ul className="flex min-w-0 flex-col justify-center gap-3" aria-hidden="true">
-        {markers.map((m) => (
-          <li key={m.label} className="flex items-start gap-2.5 text-[13.5px] leading-snug">
+        {markers.map((m, i) => (
+          <li key={m.label} style={{ '--d': `${600 + i * 400}ms` } as CSSProperties} className="fade-up flex items-start gap-2.5 text-[13.5px] leading-snug">
             <span className="mt-[18px] h-2 w-2 flex-none rounded-full" style={{ background: COLOR[m.result] }} />
             <span>
               <span className="block font-mono text-[11px] uppercase tracking-[.06em] text-muted">{m.result === 'pass' ? 'Passed' : 'Failed'}</span>
