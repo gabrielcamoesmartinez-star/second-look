@@ -12,7 +12,8 @@ import { createAnthropicClient } from './ai/anthropic.ts';
 import { runAudit } from './pipeline/run.ts';
 import { createPdfRenderer } from './pipeline/pdf.ts';
 import type { Browser } from 'playwright';
-import { serviceClient, supabaseBlobs, supabaseQueue, supabaseStore } from './supabase.ts';
+import { serviceClient, supabaseBlobs, supabaseQueue, supabaseRetention, supabaseStore } from './supabase.ts';
+import { sweepExpired } from './retention.ts';
 
 const env = loadEnv();
 const workerId = `${hostname()}-${process.pid}-${randomUUID().slice(0, 8)}`;
@@ -60,6 +61,19 @@ const runner = createRunner({
 });
 
 runner.start();
+
+// 90-day retention: once a minute after start, then hourly. Never overlaps itself.
+const retention = supabaseRetention(db);
+let sweeping = false;
+const sweep = () => {
+  if (sweeping) return;
+  sweeping = true;
+  sweepExpired({ store: retention, blobs: retention, log })
+    .catch((e: unknown) => log.error('retention sweep failed', { err: e instanceof Error ? e.message : String(e) }))
+    .finally(() => (sweeping = false));
+};
+setTimeout(sweep, 60_000).unref();
+setInterval(sweep, 60 * 60_000).unref();
 
 let shuttingDown = false;
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {

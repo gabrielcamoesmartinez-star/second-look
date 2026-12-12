@@ -57,6 +57,18 @@ export interface BlobStore {
   put(path: string, body: Buffer, contentType: string): Promise<void>;
 }
 
+/** What the retention sweep needs. */
+export interface RetentionStore {
+  /** Audits created before `beforeIso`, oldest first. */
+  listExpired(beforeIso: string, limit: number): Promise<Array<{ id: string; user_id: string }>>;
+  deleteAudit(id: string): Promise<void>;
+}
+
+export interface BlobRemover {
+  /** Delete every file directly under `prefix` (e.g. "user/audit/"). Returns how many were deleted. */
+  removePrefix(prefix: string): Promise<number>;
+}
+
 export interface PageSpeedClient {
   run(url: string, signal?: AbortSignal): Promise<unknown>;
 }

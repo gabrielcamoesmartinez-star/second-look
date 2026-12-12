@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { CheckResult, RankedFix } from '@second-look/shared';
-import type { AuditPatch, AuditRecord, BlobStore, Store, StepUpdate } from './ports.ts';
+import type { AuditPatch, AuditRecord, BlobRemover, BlobStore, RetentionStore, Store, StepUpdate } from './ports.ts';
 
 export const BUCKET = 'audit-artifacts';
 
@@ -65,6 +65,37 @@ export function supabaseBlobs(db: SupabaseClient): BlobStore {
     async put(path, body, contentType) {
       const { error } = await db.storage.from(BUCKET).upload(path, body, { contentType, upsert: true });
       if (error) throw new Error(`upload ${path}: ${error.message}`);
+    },
+  };
+}
+
+const ExpiredRow = z.object({ id: z.string().uuid(), user_id: z.string().uuid() });
+
+export function supabaseRetention(db: SupabaseClient): RetentionStore & BlobRemover {
+  return {
+    async listExpired(beforeIso, limit) {
+      const { data, error } = await db.from('audits').select('id,user_id').lt('created_at', beforeIso).order('created_at').limit(limit);
+      if (error) throw new Error(`listExpired: ${error.message}`);
+      return z.array(ExpiredRow).parse(data ?? []);
+    },
+    async deleteAudit(id) {
+      const { error } = await db.from('audits').delete().eq('id', id);
+      if (error) throw new Error(`deleteAudit: ${error.message}`);
+    },
+    async removePrefix(prefix) {
+      const dir = prefix.replace(/\/$/, '');
+      let removed = 0;
+      // list() pages at 100; loop until the folder is empty (an audit has a handful of files).
+      for (let page = 0; page < 20; page++) {
+        const { data, error } = await db.storage.from(BUCKET).list(dir, { limit: 100 });
+        if (error) throw new Error(`list ${dir}: ${error.message}`);
+        const files = (data ?? []).filter((f) => f.id !== null).map((f) => `${dir}/${f.name}`);
+        if (files.length === 0) return removed;
+        const rm = await db.storage.from(BUCKET).remove(files);
+        if (rm.error) throw new Error(`remove ${dir}: ${rm.error.message}`);
+        removed += files.length;
+      }
+      throw new Error(`remove ${dir}: files still there after 20 rounds`);
     },
   };
 }
