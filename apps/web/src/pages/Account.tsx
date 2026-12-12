@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { deleteAccount } from '../lib/api.ts';
-import { useAuth } from '../lib/auth.tsx';
+import { ACCOUNT_DELETED_KEY, useAuth } from '../lib/auth.tsx';
 import { supabase } from '../lib/supabase.ts';
 import { RETENTION_DAYS } from '@second-look/shared';
 
@@ -24,7 +24,13 @@ export function Account() {
       setBusy(false);
       return;
     }
-    // Leave the signed-in page first: signing out on /account would send us to /login.
+    // The sign-in guard reads this flag and sends us to the "deleted" page, whichever
+    // happens first: the navigation below or the sign-out.
+    try {
+      sessionStorage.setItem(ACCOUNT_DELETED_KEY, '1');
+    } catch {
+      /* storage blocked: the navigation below still usually wins */
+    }
     navigate('/account-deleted', { replace: true });
     // The user no longer exists, so only clear the session in this browser.
     await supabase.auth.signOut({ scope: 'local' });
@@ -66,6 +72,14 @@ export function Account() {
 }
 
 export function AccountDeleted() {
+  // Shown once; after this, signed-out pages go to sign-in as usual.
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(ACCOUNT_DELETED_KEY);
+    } catch {
+      /* ignore */
+    }
+  }, []);
   return (
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="text-3xl font-medium tracking-tight">Your account is deleted</h1>
