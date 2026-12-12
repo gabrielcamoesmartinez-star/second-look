@@ -36,10 +36,10 @@ export function FlagCell({ checkResultId, checkName, flag, onChange }: { checkRe
     return (
       <form onSubmit={(e) => void save(e)} className="min-w-[220px] space-y-2">
         <label htmlFor={id} className="block text-xs text-muted">What looks wrong about “{checkName}”? (optional)</label>
-        <textarea id={id} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full rounded border border-line bg-black p-2 text-sm" />
+        <textarea id={id} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full rounded-lg border border-white/15 bg-black p-2 text-sm" />
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={busy} aria-busy={busy} className="rounded border border-line px-2 py-1 text-xs disabled:opacity-50">{busy ? 'Saving…' : 'Save flag'}</button>
-          {flag && <button type="button" disabled={busy} onClick={() => void remove()} className="rounded border border-line px-2 py-1 text-xs disabled:opacity-50">Remove flag</button>}
+          <button type="submit" disabled={busy} aria-busy={busy} className="rounded-lg border border-white/15 px-2.5 py-1 text-xs disabled:opacity-50">{busy ? 'Saving…' : 'Save flag'}</button>
+          {flag && <button type="button" disabled={busy} onClick={() => void remove()} className="rounded-lg border border-white/15 px-2.5 py-1 text-xs disabled:opacity-50">Remove flag</button>}
           <button type="button" disabled={busy} onClick={() => setOpen(false)} className="px-2 py-1 text-xs text-muted">Cancel</button>
         </div>
         {error && <p role="alert" className="text-xs text-fail">{error}</p>}
@@ -48,7 +48,7 @@ export function FlagCell({ checkResultId, checkName, flag, onChange }: { checkRe
   }
   return (
     <div>
-      <button type="button" onClick={() => setOpen(true)} aria-label={`${flag ? 'Edit flag on' : 'Flag'} ${checkName}`} className={`rounded border px-2 py-1 text-xs ${flag ? 'border-warn/60 text-warn' : 'border-line text-muted'}`}>
+      <button type="button" onClick={() => setOpen(true)} aria-label={`${flag ? 'Edit flag on' : 'Flag'} ${checkName}`} className={`h-[30px] rounded-lg border px-3 text-[12.5px] font-medium ${flag ? 'border-warn/60 text-warn' : 'border-white/15 text-[#c8c8c8] hover:border-white/30'}`}>
         {flag ? 'Flagged' : 'Flag'}
       </button>
       {flag?.note && <p className="mt-1 max-w-[220px] text-xs text-dim">{flag.note}</p>}

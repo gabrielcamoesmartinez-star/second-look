@@ -92,7 +92,7 @@ test('audit the fixture site: running steps, report, PDF', async ({ page, baseUR
   await expect(page.getByLabel(/^Overall score \d{1,3} out of 100$/)).toBeVisible();
 
   // Export PDF opens the stored report.pdf.
-  const exportButton = page.getByRole('button', { name: 'Export PDF' });
+  const exportButton = page.getByRole('button', { name: 'Export PDF' }).first();
   await expect(exportButton).toBeVisible();
   // The button opens the signed report.pdf URL in a new tab. Headless Chrome may
   // download a PDF instead of showing it, so watch for the request itself.
