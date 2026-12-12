@@ -84,7 +84,8 @@ test('audit the fixture site: running steps, report, PDF', async ({ page, baseUR
   // It moves to the report when the audit finishes.
   await expect(page).toHaveURL(/\/audits\/[0-9a-f-]{36}$/, { timeout: 180_000 });
   await expect(page.getByRole('heading', { name: 'In plain English' })).toBeVisible();
-  await expect(page.getByText('/100').first()).toBeVisible();
+  // The overall score is a real number (the report labels it for screen readers).
+  await expect(page.getByLabel(/^Overall score \d{1,3} out of 100$/)).toBeVisible();
 
   // Export PDF opens the stored report.pdf.
   const exportButton = page.getByRole('button', { name: 'Export PDF' });
