@@ -105,6 +105,18 @@
   }
 }
 
+/* Large monitors: scale the whole page (like browser zoom) instead of leaving half the screen empty.
+   The layout is designed at up to 1280px; each step keeps the zoomed width above that. Screen only, so the PDF is untouched. */
+@media screen and (min-width: 1800px) {
+  html { zoom: 1.2; }
+}
+@media screen and (min-width: 2200px) {
+  html { zoom: 1.4; }
+}
+@media screen and (min-width: 2900px) {
+  html { zoom: 1.75; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
