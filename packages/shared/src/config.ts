@@ -18,3 +18,6 @@ export const JOB_POLL_INTERVAL_MS = 2_000;
 export const JOB_HEARTBEAT_INTERVAL_MS = 15_000;
 export const JOB_STALE_AFTER_SECONDS = 120;
 export const MAX_CONCURRENT_JOBS = 2;
+
+/** Audits and their stored files are deleted this many days after they were created. */
+export const RETENTION_DAYS = 90;

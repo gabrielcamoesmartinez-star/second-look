@@ -198,10 +198,14 @@ export const FixRow = z.object({
 });
 export type FixRow = z.infer<typeof FixRow>;
 
+/** One report without account data: what share links and the print page read. */
+export const ReportData = z.object({ audit: SharedAuditRow, steps: z.array(AuditStepRow), checks: z.array(CheckResultRow), fixes: z.array(FixRow) });
+export type ReportData = z.infer<typeof ReportData>;
+
 export const SharedReportResponse = z.union([
   z.object({
     ok: z.literal(true),
-    report: z.object({ audit: SharedAuditRow, steps: z.array(AuditStepRow), checks: z.array(CheckResultRow), fixes: z.array(FixRow) }),
+    report: ReportData,
     screenshotUrl: z.string().nullable(),
   }),
   z.object({ ok: z.literal(false), code: z.string(), message: z.string() }),
