@@ -28,6 +28,9 @@ export interface AuditPatch {
   ai_output_tokens?: number;
   ai_cost_usd?: number;
   capture_refused_count?: number;
+  pdf_path?: string | null;
+  print_token?: string | null;
+  print_token_expires_at?: string | null;
 }
 
 export interface AuditRecord {

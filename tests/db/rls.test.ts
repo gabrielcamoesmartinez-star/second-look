@@ -303,3 +303,23 @@ describe('stage 3: flags', () => {
     await expect(as('authenticated', u, () => db.query('select flag_check($1, $2, null, false)', [c, u]))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('stage 3: print token', () => {
+  it('a valid, unexpired print token reads exactly that report; wrong, missing or expired tokens read nothing', async () => {
+    const u = (await db.query(`insert into auth.users (email) values ('pr1@t.local') returning id`)).rows[0].id;
+    const a = (await db.query(`select audit_id from reserve_audit($1, 'ip-pr', 'https://pr.example/', 9, 99)`, [u])).rows[0].audit_id;
+    const t = 'c'.repeat(64);
+    const read = (token: string | null) => as('anon', null, async () => (await db.query('select get_print_report($1, $2) as r', [a, token])).rows[0].r);
+    expect(await read(t)).toBeNull();
+    await db.query(`update audits set print_token = $1, print_token_expires_at = now() + interval '5 minutes', share_token = $2 where id = $3`, [t, 'd'.repeat(64), a]);
+    const r = await read(t);
+    expect(r.audit.id).toBe(a);
+    for (const k of ['user_id', 'share_token', 'print_token', 'screenshot_path', 'html_path']) expect(r.audit[k]).toBeUndefined();
+    expect(await read('e'.repeat(64))).toBeNull();
+    expect(await read(null)).toBeNull();
+    const shared = await as('anon', null, async () => (await db.query('select get_shared_report($1) as r', ['d'.repeat(64)])).rows[0].r);
+    expect(shared.audit.print_token).toBeUndefined();
+    await db.query(`update audits set print_token_expires_at = now() - interval '1 second' where id = $1`, [a]);
+    expect(await read(t)).toBeNull();
+  });
+});

@@ -1,4 +1,4 @@
-import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow, FlagRow, SharedReportResponse } from '@second-look/shared';
+import { ApiResult, AuditRow, AuditStepRow, CheckResultRow, CreateAuditResponse, errorCopy, FixRow, FlagRow, ReportData, SharedReportResponse } from '@second-look/shared';
 import { z } from 'zod';
 import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './supabase.ts';
 
@@ -57,6 +57,20 @@ export async function createShareLink(auditId: string): Promise<{ ok: true; url:
     return { ok: false, message: /not_finished/.test(error.message) ? 'Only a finished report can be shared.' : "Couldn't create the share link. Try again." };
   }
   return { ok: true, url: `${window.location.origin}/r/${z.string().parse(data)}` };
+}
+
+/** Print page, opened by the worker with a 5-minute print token (no signed-in user). */
+export async function getPrintReport(auditId: string, token: string): Promise<ReportData | null> {
+  const { data, error } = await supabase.rpc('get_print_report', { p_audit: auditId, p_token: token });
+  if (error || !data) return null;
+  const parsed = ReportData.safeParse(data);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Print page opened by the signed-in owner (a preview in their browser). */
+export async function getOwnReport(auditId: string): Promise<ReportData | null> {
+  const [{ audit, steps }, { checks, fixes }] = await Promise.all([getAudit(auditId), getChecksAndFixes(auditId)]);
+  return audit ? { audit, steps, checks, fixes } : null;
 }
 
 /** Public: no sign-in. */

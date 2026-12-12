@@ -42,6 +42,14 @@ export function Report() {
     setShare({ busy: false, url: res.url, copied, error: null });
   }
 
+  const [pdf, setPdf] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+  async function onExportPdf(path: string) {
+    setPdf({ busy: true, error: null });
+    const url = await signedArtifactUrl(path);
+    setPdf({ busy: false, error: url ? null : "Couldn't open the PDF. Try again." });
+    if (url) window.open(url, '_blank', 'noopener');
+  }
+
   useEffect(() => {
     if (audit?.screenshot_path) void signedArtifactUrl(audit.screenshot_path).then(setShot);
   }, [audit?.screenshot_path]);
@@ -94,10 +102,27 @@ export function Report() {
               {share.busy ? 'Creating link…' : 'Copy share link'}
             </button>
           )}
+          {(audit.status === 'complete' || audit.status === 'partial') &&
+            (audit.pdf_path ? (
+              <button
+                type="button"
+                onClick={() => void onExportPdf(audit.pdf_path as string)}
+                disabled={pdf.busy}
+                aria-busy={pdf.busy}
+                className="rounded border border-line px-3 py-1.5 text-sm disabled:opacity-50"
+              >
+                {pdf.busy ? 'Opening…' : 'Export PDF'}
+              </button>
+            ) : (
+              <span className="text-sm text-dim" title="PDFs are made when an audit finishes. Audits from before this feature have none: re-run to get one.">
+                No PDF for this audit
+              </span>
+            ))}
         </div>
       </header>
       {rerun.error && <p role="alert" className="mt-3 text-fail">{rerun.error}</p>}
       {share.error && <p role="alert" className="mt-3 text-fail">{share.error}</p>}
+      {pdf.error && <p role="alert" className="mt-3 text-fail">{pdf.error}</p>}
       {share.url && (
         <p role="status" className="mt-3 text-sm text-muted">
           {share.copied ? 'Link copied. ' : 'Copy this link: '}Anyone with it can read this report, without your account details.{' '}

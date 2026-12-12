@@ -13,6 +13,8 @@ import { FetchError, type SafeFetch } from '../net/safeFetch.ts';
 import { checkRobots } from '../net/robots.ts';
 import type { BlobStore, Logger, PageSpeedClient, Store } from '../ports.ts';
 import { capturePage, type Capture } from './capture.ts';
+import type { PdfRenderer } from './pdf.ts';
+import { randomBytes } from 'node:crypto';
 import { runPageSpeed, summariseCategory } from './pagespeed.ts';
 
 export interface PipelineDeps {
@@ -27,6 +29,8 @@ export interface PipelineDeps {
   ai: AiClient | null;
   pricing: Pricing;
   dailyAiBudgetUsd: number;
+  /** Renders the print page to a PDF. Omitted in tests that don't cover it. */
+  pdf?: PdfRenderer;
   signal?: AbortSignal;
   /** Test hook: shorten PageSpeed retry backoff. */
   pagespeedBackoffMs?: number;
@@ -235,13 +239,36 @@ export async function runAudit(auditId: string, deps: PipelineDeps): Promise<Pip
   if (usage.calls > 0) await store.addAiSpend(aiCost);
   log.info('ai usage', { calls: usage.calls, input_tokens: usage.inputTokens, output_tokens: usage.outputTokens, cost_usd: aiCost });
 
+  /* ---------- PDF (the print page needs the summary saved first) ---------- */
+  await store.updateAudit(auditId, { summary });
+  const pdfPath = deps.pdf ? await makePdf(auditId, prefix, deps) : null;
+
   return finish(partial ? 'partial' : 'complete', {
     score: score.score,
     summary,
+    ...(pdfPath ? { pdf_path: pdfPath } : {}),
     ai_input_tokens: usage.inputTokens,
     ai_output_tokens: usage.outputTokens,
     ai_cost_usd: Math.round(aiCost * 1e6) / 1e6,
   });
+}
+
+/** Renders and stores the PDF. A failed PDF never fails the audit: the report just has no PDF. */
+async function makePdf(auditId: string, prefix: string, deps: PipelineDeps): Promise<string | null> {
+  const token = randomBytes(32).toString('hex');
+  try {
+    await deps.store.updateAudit(auditId, { print_token: token, print_token_expires_at: new Date(Date.now() + 5 * 60_000).toISOString() });
+    const pdf = await deps.pdf!.render(auditId, token, deps.signal);
+    const path = `${prefix}/report.pdf`;
+    await deps.blobs.put(path, pdf, 'application/pdf');
+    return path;
+  } catch (e) {
+    if (deps.signal?.aborted) throw e;
+    deps.log.warn('pdf failed', { err: e instanceof Error ? e.message.slice(0, 300) : String(e) });
+    return null;
+  } finally {
+    await deps.store.updateAudit(auditId, { print_token: null, print_token_expires_at: null }).catch(() => undefined);
+  }
 }
 
 async function skipRemaining(store: Store, auditId: string, detail: string): Promise<void> {

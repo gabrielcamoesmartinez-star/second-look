@@ -10,6 +10,8 @@ import { createSafeFetch, defaultResolver } from './net/safeFetch.ts';
 import { createPageSpeedClient } from './pipeline/pagespeed.ts';
 import { createAnthropicClient } from './ai/anthropic.ts';
 import { runAudit } from './pipeline/run.ts';
+import { createPdfRenderer } from './pipeline/pdf.ts';
+import type { Browser } from 'playwright';
 import { serviceClient, supabaseBlobs, supabaseQueue, supabaseStore } from './supabase.ts';
 
 const env = loadEnv();
@@ -35,12 +37,19 @@ const browser = await chromium.launch({
   args: [...BROWSER_ARGS],
 });
 
+// A second browser for the PDF only: it opens our own print page, so it has no dead proxy.
+let pdfBrowser: Promise<Browser> | null = null;
+const pdf = createPdfRenderer({
+  siteUrl: env.PUBLIC_SITE_URL,
+  getBrowser: () => (pdfBrowser ??= chromium.launch({ executablePath: env.CHROMIUM_PATH, args: ['--disable-dev-shm-usage'] })),
+});
+
 const runner = createRunner({
   queue,
   concurrency: Math.min(env.WORKER_CONCURRENCY, MAX_CONCURRENT_JOBS),
   log,
   run: (auditId, signal, jobLog) =>
-    runAudit(auditId, { store, blobs, pagespeed, browser, safeFetch, userAgent, log: jobLog, signal, ai, pricing, dailyAiBudgetUsd: env.DAILY_AI_BUDGET_USD }),
+    runAudit(auditId, { store, blobs, pagespeed, browser, safeFetch, userAgent, log: jobLog, signal, ai, pricing, dailyAiBudgetUsd: env.DAILY_AI_BUDGET_USD, pdf }),
   onCrash: (auditId) =>
     store.updateAudit(auditId, {
       status: 'failed',
@@ -60,7 +69,7 @@ for (const sig of ['SIGTERM', 'SIGINT'] as const) {
     log.info('shutdown requested', { signal: sig });
     void runner
       .stop()
-      .then(() => browser.close())
+      .then(() => Promise.all([browser.close(), pdfBrowser?.then((b) => b.close())]))
       .finally(() => process.exit(0));
   });
 }
