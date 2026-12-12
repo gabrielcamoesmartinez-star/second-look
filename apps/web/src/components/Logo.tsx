@@ -11,7 +11,7 @@ export function LogoMark({ size = 26 }: { size?: number }) {
 
 export function Wordmark() {
   return (
-    <span className="flex items-center gap-2.5 text-base font-medium tracking-[-.04em] text-white">
+    <span className="flex items-center gap-2.5 whitespace-nowrap text-base font-medium tracking-[-.04em] text-white">
       <LogoMark />
       <span>
         Second <span className="serif-i text-[1.12em] text-muted">look</span>

@@ -117,6 +117,7 @@ export function SiteCard({ site, onRerun }: { site: SiteRow; onRerun: (url: stri
         )}
         {finished && <Link to={`/audits/${site.finished_id}`}>Open report →</Link>}
         {!finished && site.latest_status === 'failed' && <Link to={`/audits/${site.latest_id}`}>See what went wrong →</Link>}
+        {!finished && (site.latest_status === 'complete' || site.latest_status === 'partial') && <Link to={`/audits/${site.latest_id}`}>Open report →</Link>}
         {site.latest_status === 'cancelled' && (
           <button type="button" onClick={() => onRerun(site.input_url)} className="font-medium text-link">
             Run it again →
