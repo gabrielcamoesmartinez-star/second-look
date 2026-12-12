@@ -96,7 +96,7 @@ export function Running() {
 function StepItem({ name, step }: { name: string; step: AuditStepRow | undefined }) {
   const status = step?.status ?? 'queued';
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-surface p-3">
+    <li data-step={name} data-status={status} className="flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-surface p-3">
       <span>{LABELS[name] ?? name}</span>
       <span className="flex items-center gap-2">
         {status === 'retrying' && step && <span className="font-mono text-xs text-warn">attempt {step.attempt} of {MAX_STEP_ATTEMPTS}</span>}
