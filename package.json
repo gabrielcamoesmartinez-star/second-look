@@ -15,18 +15,21 @@
     "test:db": "vitest run --root tests/db",
     "check:secrets": "node scripts/check-bundle-secrets.mjs",
     "test:functions": "vitest run tests/functions",
+    "test:e2e": "playwright test -c tests/e2e",
     "check:functions-shared": "node scripts/sync-functions-shared.mjs --check",
     "eval": "pnpm --filter @second-look/evals eval",
     "eval:snapshot": "pnpm --filter @second-look/evals snapshot",
     "eval:labels": "pnpm --filter @second-look/evals labels"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@supabase/supabase-js": "2.46.1",
     "@types/node": "^20.17.0",
-    "pg": "^8.13.1",
     "@types/pg": "^8.11.10",
+    "ipaddr.js": "^2.2.0",
+    "pg": "^8.13.1",
     "typescript": "^5.6.3",
     "vitest": "^2.1.8",
-    "zod": "^4.6.7",
-    "ipaddr.js": "^2.2.0"
+    "zod": "^4.6.7"
   }
 }
