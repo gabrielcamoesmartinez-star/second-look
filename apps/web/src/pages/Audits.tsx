@@ -1,12 +1,12 @@
-import { errorCopy, type AuditRow, type CheckResultRow } from '@second-look/shared';
+import { errorCopy, type AuditRow, type FixRow, type SiteRow } from '@second-look/shared';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { HeroVisual } from '../components/HeroVisual.tsx';
-import { fmtWhen, runLink, Score, SiteCard, Trend } from '../components/SiteBits.tsx';
+import { HeroVisual, MiniEvidence } from '../components/HeroVisual.tsx';
+import { Delta, fmtWhen, runLink, Score, SiteCard } from '../components/SiteBits.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
-import { createAudit, getChecksAndFixes, getSharedReport, listAudits, signedArtifactUrls } from '../lib/api.ts';
+import { createAudit, getChecksAndFixes, getSharedReport, listAudits, listSites, signedArtifactUrls } from '../lib/api.ts';
 import { EXAMPLE_SHARE_TOKEN } from '../lib/example.ts';
-import { groupBySite, heroAudit, MIN_RUNS_FOR_TREND, pickHeroMarkers, siteLabel, type HeroMarker } from '../lib/home.ts';
+import { heroSite, isActive, orderSites, pickHeroMarkers, siteLabel, untilReset, type HeroMarker } from '../lib/home.ts';
 import { useQuota } from '../lib/quota.tsx';
 import { urlHint } from '../lib/urlHint.ts';
 
@@ -14,9 +14,15 @@ const CARDS_SHOWN = 3;
 
 interface Hero {
   kind: 'last' | 'example';
-  audit: Pick<AuditRow, 'id' | 'input_url' | 'score' | 'created_at'>;
+  site: string;
+  score: number | null;
+  scores: number[];
+  runs: number;
+  at: string;
   shot: string;
   markers: HeroMarker[];
+  topFix: FixRow | null;
+  fixCount: number;
   /** Where "Open report" goes. */
   href: string;
 }
@@ -29,45 +35,61 @@ export function Audits() {
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [audits, setAudits] = useState<AuditRow[] | null>(null);
+  const [sites, setSites] = useState<SiteRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [thumbs, setThumbs] = useState<Map<string, string>>(new Map());
   const [hero, setHero] = useState<Hero | null>(null);
   const [showAllSites, setShowAllSites] = useState(false);
 
   useEffect(() => {
-    listAudits().then(setAudits, (e: Error) => setLoadError(e.message));
+    listSites().then(setSites, (e: Error) => setLoadError(e.message));
   }, []);
 
-  const sites = useMemo(() => (audits ? groupBySite(audits) : []), [audits]);
-  const last = useMemo(() => (audits ? heroAudit(audits) : null), [audits]);
-  const heroSite = last ? sites.find((s) => s.key === siteLabel(last.input_url)) ?? null : null;
-  const otherSites = sites.filter((s) => s !== heroSite);
-
-  // Screenshots: one signed-URL request for every site's latest capture.
-  useEffect(() => {
-    if (!audits) return;
-    const paths = groupBySite(audits)
-      .map((s) => s.runs.find((r) => r.screenshot_path)?.screenshot_path)
-      .filter((p): p is string => !!p);
-    void signedArtifactUrls(paths).then(setThumbs);
-  }, [audits]);
+  const last = useMemo(() => (sites ? heroSite(sites) : null), [sites]);
+  const active = useMemo(() => (sites ?? []).filter(isActive), [sites]);
+  const others = useMemo(() => orderSites((sites ?? []).filter((s) => s !== last)), [sites, last]);
+  const totalRuns = (sites ?? []).reduce((n, s) => n + s.runs, 0);
+  const returning = (sites?.length ?? 0) > 0;
 
   // Hero: your newest finished audit, or (before your first one) the labelled example.
   useEffect(() => {
-    if (!audits) return;
+    if (!sites) return;
     let cancelled = false;
     async function load(): Promise<Hero | null> {
-      if (last?.screenshot_path) {
-        const [urls, { checks }] = await Promise.all([signedArtifactUrls([last.screenshot_path]), getChecksAndFixes(last.id)]);
+      if (last?.finished_id && last.screenshot_path) {
+        const [urls, { checks, fixes }] = await Promise.all([signedArtifactUrls([last.screenshot_path]), getChecksAndFixes(last.finished_id)]);
         const shot = urls.get(last.screenshot_path);
-        return shot ? { kind: 'last', audit: last, shot, markers: pickHeroMarkers(checks), href: `/audits/${last.id}` } : null;
+        if (!shot) return null;
+        return {
+          kind: 'last',
+          site: last.site,
+          score: last.finished_score,
+          scores: last.scores,
+          runs: last.runs,
+          at: last.finished_at!,
+          shot,
+          markers: pickHeroMarkers(checks),
+          topFix: fixes[0] ?? null,
+          fixCount: fixes.length,
+          href: `/audits/${last.finished_id}`,
+        };
       }
-      if (audits!.length > 0) return null;
+      if (sites!.length > 0) return null;
       const res = await getSharedReport(EXAMPLE_SHARE_TOKEN);
       if (!res.ok || !res.screenshotUrl) return null;
-      const checks: CheckResultRow[] = res.report.checks;
-      return { kind: 'example', audit: res.report.audit, shot: res.screenshotUrl, markers: pickHeroMarkers(checks), href: `/r/${EXAMPLE_SHARE_TOKEN}` };
+      const { audit, checks, fixes } = res.report;
+      return {
+        kind: 'example',
+        site: siteLabel(audit.input_url),
+        score: audit.score,
+        scores: [],
+        runs: 1,
+        at: audit.created_at,
+        shot: res.screenshotUrl,
+        markers: pickHeroMarkers(checks),
+        topFix: fixes[0] ?? null,
+        fixCount: fixes.length,
+        href: `/r/${EXAMPLE_SHARE_TOKEN}`,
+      };
     }
     load().then(
       (h) => !cancelled && setHero(h),
@@ -76,7 +98,7 @@ export function Audits() {
     return () => {
       cancelled = true;
     };
-  }, [audits, last]);
+  }, [sites, last]);
 
   const hint = urlHint(url);
   const invalid = touched && !hint.valid && url !== '';
@@ -102,22 +124,55 @@ export function Audits() {
     input.current?.focus({ preventScroll: true });
   }
 
-  const shownSites = showAllSites ? otherSites : otherSites.slice(0, CARDS_SHOWN);
+  const shownSites = showAllSites ? others : others.slice(0, CARDS_SHOWN);
 
   return (
     <main className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-10 sm:pb-24">
+      {active.length > 0 && (
+        <div className="mt-3 space-y-2" role="status">
+          {active.map((s) => (
+            <Link
+              key={s.latest_id}
+              to={`/audits/${s.latest_id}/running`}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-link/30 bg-link/[.08] px-4 py-3 text-[14px] text-white sm:px-5"
+            >
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-link opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-link" />
+              </span>
+              <span>
+                {s.latest_status === 'queued' ? 'Waiting to audit' : 'Auditing'} <span className="font-mono">{s.site}</span>
+              </span>
+              <span className="ml-auto font-medium text-link">Watch progress →</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
       <section className="grid items-center gap-10 pt-3 sm:pt-7 xl:grid-cols-[1fr_600px]" aria-labelledby="new-audit">
         <div>
           <p className="eyebrow">New audit</p>
-          <h1 id="new-audit" className="mt-[18px] max-w-[580px] text-[40px] font-medium leading-[1.02] tracking-[-.05em] sm:text-[58px]">
-            Where is this site losing <span className="serif-i chrome-text text-[1.07em] tracking-[-.03em]">enquiries</span>?
-          </h1>
-          <p className="mt-3.5 max-w-[520px] text-[15.5px] leading-relaxed text-[#a8a8a8] sm:mt-[18px] sm:text-[17px]">
-            Paste a business's website. We open it on a phone, check speed, accessibility and local SEO, and an AI judges the enquiry
-            checklist, with evidence you can see.
-          </p>
+          {returning ? (
+            <h1 id="new-audit" className="mt-[18px] max-w-[580px] text-[36px] font-medium leading-[1.05] tracking-[-.045em] sm:text-[46px]">
+              Check another <span className="serif-i chrome-text text-[1.07em] tracking-[-.03em]">site</span>
+            </h1>
+          ) : (
+            <>
+              <h1 id="new-audit" className="mt-[18px] max-w-[580px] text-[40px] font-medium leading-[1.02] tracking-[-.05em] sm:text-[58px]">
+                Where is this site losing <span className="serif-i chrome-text text-[1.07em] tracking-[-.03em]">enquiries</span>?
+              </h1>
+              <p className="mt-3.5 max-w-[520px] text-[15.5px] leading-relaxed text-[#a8a8a8] sm:mt-[18px] sm:text-[17px]">
+                Paste a business's website. We open it on a phone, check speed, accessibility and local SEO, and an AI judges the enquiry
+                checklist, with evidence you can see.
+              </p>
+            </>
+          )}
 
-          <form onSubmit={onSubmit} noValidate className="glass mt-[22px] max-w-[580px] p-2 transition-colors focus-within:border-link/70 focus-within:ring-2 focus-within:ring-link/40 sm:mt-[30px]">
+          <form
+            onSubmit={onSubmit}
+            noValidate
+            className="glass mt-[22px] max-w-[580px] p-2 transition-colors focus-within:border-link/70 focus-within:ring-2 focus-within:ring-link/40 sm:mt-[30px]"
+          >
             <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
               <label htmlFor="url" className="sr-only">
                 Website address
@@ -159,27 +214,25 @@ export function Audits() {
             </p>
           )}
           {outOfAudits && (
-            <p className="mt-3.5 flex max-w-[580px] items-center gap-2.5 text-[14px] text-warn">
-              <span className="h-1.5 w-1.5 flex-none rounded-full bg-warn shadow-[0_0_10px_#F5C065]" aria-hidden="true" />
-              You've used today's {limit} audits. They reset at midnight UTC.
-            </p>
+            <div className="mt-3.5 max-w-[580px] rounded-2xl border border-warn/25 bg-warn/[.06] p-4">
+              <p className="flex items-center gap-2.5 text-[14px] text-warn">
+                <span className="h-1.5 w-1.5 flex-none rounded-full bg-warn shadow-[0_0_10px_#F5C065]" aria-hidden="true" />
+                You've used today's {limit} audits. New ones in {untilReset()} (midnight UTC).
+              </p>
+              {hero?.kind === 'last' && (
+                <Link to={hero.href} className="btn-ghost mt-3 h-10 text-[14px]">
+                  Meanwhile, open your latest report →
+                </Link>
+              )}
+            </div>
           )}
 
-          {hero?.kind === 'last' && (
-            <Link
-              to={hero.href}
-              className="mt-[22px] flex max-w-[580px] items-center gap-3.5 rounded-[18px] border border-white/[.12] bg-gradient-to-b from-white/[.07] to-white/[.02] p-3 text-white xl:hidden"
-            >
-              <span className="relative h-16 w-16 flex-none overflow-hidden rounded-xl" aria-hidden="true">
-                <img src={hero.shot} alt="" className="w-full brightness-[.4] grayscale" />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-mono text-[10.5px] uppercase tracking-[.08em] text-link">Your last audit</span>
-                <span className="block truncate font-mono text-[12.5px] text-[#d6d6d6]">{siteLabel(hero.audit.input_url)}</span>
-                <Score score={hero.audit.score} className="text-[30px]" />
-              </span>
-              {heroSite && <Trend scores={heroSite.scores} className="ml-auto h-[22px]" />}
-            </Link>
+          {hero && (
+            <div className="mt-[22px] max-w-[580px] rounded-[20px] border border-white/[.12] bg-gradient-to-b from-white/[.07] to-white/[.02] p-4 xl:hidden">
+              <Chip kind={hero.kind} />
+              <MiniEvidence shot={hero.shot} site={hero.site} markers={hero.markers} />
+              <HeroSummary hero={hero} />
+            </div>
           )}
         </div>
 
@@ -187,9 +240,14 @@ export function Audits() {
           {hero && (
             <HeroVisual
               shot={hero.shot}
-              site={siteLabel(hero.audit.input_url)}
+              site={hero.site}
               markers={hero.markers}
-              card={hero.kind === 'last' ? <LastCard hero={hero} runs={heroSite?.runs.length ?? 1} scores={heroSite?.scores ?? []} /> : <ExampleCard hero={hero} />}
+              card={
+                <div className="glass rounded-[18px] p-4 px-[18px]">
+                  <Chip kind={hero.kind} />
+                  <HeroSummary hero={hero} compact />
+                </div>
+              }
             />
           )}
         </div>
@@ -201,13 +259,13 @@ export function Audits() {
             Couldn't load your audits. {loadError}
           </p>
         )}
-        {audits === null && !loadError && (
+        {sites === null && !loadError && (
           <p aria-busy="true" className="text-muted">
             Loading your audits…
           </p>
         )}
 
-        {audits?.length === 0 && (
+        {sites?.length === 0 && (
           <>
             <p className="eyebrow">Your sites</p>
             <h2 id="sites-h" className="mt-3 text-[30px] font-medium leading-none tracking-[-.045em] sm:text-4xl">
@@ -222,30 +280,29 @@ export function Audits() {
           </>
         )}
 
-        {audits && audits.length > 0 && (
+        {sites && sites.length > 0 && (
           <>
             <div className="mb-[22px] flex flex-col items-start gap-2.5 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="eyebrow">Your sites</p>
+                <p className="eyebrow">Your sites · {sites.length}</p>
                 <h2 id="sites-h" className="mt-3 text-[30px] font-medium leading-none tracking-[-.045em] sm:text-4xl">
                   Sites you've <span className="serif-i text-[1.06em] text-muted">checked</span>
                 </h2>
               </div>
-              {otherSites.length > CARDS_SHOWN && (
+              {others.length > CARDS_SHOWN && (
                 <button type="button" aria-expanded={showAllSites} onClick={() => setShowAllSites((v) => !v)} className="font-medium text-link">
-                  {showAllSites ? 'Show fewer' : `Show all ${sites.length} sites`} →
+                  {showAllSites ? 'Show fewer' : `Show all ${others.length} other sites`} →
                 </button>
               )}
             </div>
             {shownSites.length > 0 && (
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-[18px] lg:grid-cols-3">
-                {shownSites.map((s) => {
-                  const path = s.runs.find((r) => r.screenshot_path)?.screenshot_path;
-                  return <SiteCard key={s.key} site={s} thumb={path ? thumbs.get(path) ?? null : null} onRerun={rerun} />;
-                })}
+                {shownSites.map((s) => (
+                  <SiteCard key={s.site} site={s} onRerun={rerun} />
+                ))}
               </div>
             )}
-            <AllRuns audits={audits} />
+            <AllRuns total={totalRuns} />
           </>
         )}
       </section>
@@ -253,33 +310,38 @@ export function Audits() {
   );
 }
 
-function LastCard({ hero, runs, scores }: { hero: Hero; runs: number; scores: number[] }) {
+function Chip({ kind }: { kind: Hero['kind'] }) {
   return (
-    <div className="glass rounded-[18px] p-4 px-[18px] backdrop-blur-md">
-      <span className="inline-flex rounded-full bg-link/[.12] px-2.5 py-[3px] font-mono text-[11px] uppercase tracking-[.08em] text-link">Your last audit</span>
-      <p className="mt-2.5 truncate font-mono text-[13px] text-[#d6d6d6]">{siteLabel(hero.audit.input_url)}</p>
-      <Score score={hero.audit.score} className="mt-2 block text-[46px]" />
-      {scores.length >= MIN_RUNS_FOR_TREND && <Trend scores={scores} className="mt-3" />}
-      <p className="mt-2 text-[12.5px] text-muted">
-        {runs} run{runs === 1 ? '' : 's'} · {fmtWhen(hero.audit.created_at)}
-      </p>
-      <Link to={hero.href} className="mt-3 block text-[14px] font-medium">
-        Open report →
-      </Link>
-    </div>
+    <span className="mb-3 inline-flex rounded-full bg-link/[.12] px-2.5 py-[3px] font-mono text-[11px] uppercase tracking-[.08em] text-link">
+      {kind === 'last' ? 'Your last audit' : 'Example · a real audit'}
+    </span>
   );
 }
 
-function ExampleCard({ hero }: { hero: Hero }) {
+function HeroSummary({ hero, compact = false }: { hero: Hero; compact?: boolean }) {
   return (
-    <div className="glass rounded-[18px] p-4 px-[18px] backdrop-blur-md">
-      <span className="inline-flex rounded-full bg-link/[.12] px-2.5 py-[3px] font-mono text-[11px] uppercase tracking-[.08em] text-link">Example</span>
-      <p className="mt-2.5 truncate font-mono text-[13px] text-[#d6d6d6]">{siteLabel(hero.audit.input_url)}</p>
-      <Score score={hero.audit.score} className="mt-2 block text-[46px]" />
-      <p className="mt-3 text-[12.5px] leading-normal text-muted">A real audit of a public site, so you can see what you'll get. Your results replace this.</p>
+    <div className={compact ? '' : 'mt-4 border-t border-white/[.08] pt-4'}>
+      <p className="truncate font-mono text-[13px] text-[#d6d6d6]">{hero.site}</p>
+      <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-1">
+        <Score score={hero.score} className={compact ? 'text-[42px]' : 'text-[38px]'} />
+        {hero.kind === 'last' && <Delta scores={hero.scores} />}
+      </div>
+      <div className="mt-3.5 border-t border-white/[.08] pt-3">
+        {hero.topFix ? (
+          <>
+            <p className="font-mono text-[11px] uppercase tracking-[.08em] text-muted">
+              Fix first{hero.fixCount > 1 ? ` · 1 of ${hero.fixCount}` : ''}
+            </p>
+            <p className="mt-1 text-[14px] leading-snug text-white">{hero.topFix.title}</p>
+          </>
+        ) : (
+          <p className="text-[14px] text-muted">Nothing to fix from these checks.</p>
+        )}
+      </div>
       <Link to={hero.href} className="mt-3 block text-[14px] font-medium">
-        See the example report →
+        {hero.kind === 'last' ? 'Open report →' : 'See the example report →'}
       </Link>
+      {hero.kind === 'example' && <p className="mt-2 text-[12.5px] text-muted">Your own results replace this.</p>}
     </div>
   );
 }
@@ -295,52 +357,96 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
   );
 }
 
-function AllRuns({ audits }: { audits: AuditRow[] }) {
+/** Every run, newest first, 50 at a time. Loads when opened. */
+function AllRuns({ total }: { total: number }) {
+  const [rows, setRows] = useState<AuditRow[] | null>(null);
+  const [count, setCount] = useState(total);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function more() {
+    setLoading(true);
+    try {
+      const page = await listAudits(rows?.length ?? 0);
+      setRows((r) => [...(r ?? []), ...page.rows]);
+      if (page.total !== null) setCount(page.total);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <details className="group mt-5 rounded-[18px] border border-white/[.09] bg-white/[.02]">
+    <details
+      className="group mt-5 rounded-[18px] border border-white/[.09] bg-white/[.02]"
+      onToggle={(e) => {
+        if ((e.currentTarget as HTMLDetailsElement).open && rows === null && !loading) void more();
+      }}
+    >
       <summary className="flex cursor-pointer list-none items-center justify-between rounded-[18px] px-[22px] py-4 text-[14.5px] [&::-webkit-details-marker]:hidden">
         <span>
-          All runs <span className="ml-2 text-muted">{audits.length === 50 ? 'latest 50' : audits.length}</span>
+          All runs <span className="ml-2 text-muted">{count}</span>
         </span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
           <path d="M6 9l6 6 6-6" />
         </svg>
       </summary>
-      <div className="overflow-x-auto border-t border-white/[.06]">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="font-mono text-[11px] uppercase tracking-[.08em] text-muted">
-            <tr>
-              <th scope="col" className="px-[22px] py-3 font-normal">Site</th>
-              <th scope="col" className="py-3 pr-4 font-normal">Run</th>
-              <th scope="col" className="py-3 pr-4 font-normal">Score</th>
-              <th scope="col" className="py-3 pr-4 font-normal">Status</th>
-              <th scope="col" className="py-3 pr-[22px] font-normal">
-                <span className="sr-only">Link</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {audits.map((a) => {
-              const link = runLink(a);
-              return (
-                <tr key={a.id} className="border-t border-white/[.06]">
-                  <td className="px-[22px] py-3 font-mono">{siteLabel(a.input_url)}</td>
-                  <td className="py-3 pr-4 text-muted">{fmtWhen(a.created_at)}</td>
-                  <td className="py-3 pr-4 font-mono">{a.status === 'complete' || a.status === 'partial' ? a.score ?? '—' : '—'}</td>
-                  <td className="py-3 pr-4">
-                    <StatusBadge status={a.status} />
-                    {a.error_code && <span className="ml-2 text-muted">{errorCopy(a.error_code).message}</span>}
-                  </td>
-                  <td className="py-3 pr-[22px] text-right">
-                    <Link to={link.to} aria-label={`${link.label}: ${siteLabel(a.input_url)}, ${fmtWhen(a.created_at)}`}>
-                      Open
-                    </Link>
-                  </td>
+      <div className="border-t border-white/[.06]">
+        {error && (
+          <p role="alert" className="px-[22px] py-3 text-fail">
+            Couldn't load your runs. {error}
+          </p>
+        )}
+        {rows && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="font-mono text-[11px] uppercase tracking-[.08em] text-muted">
+                <tr>
+                  <th scope="col" className="px-[22px] py-3 font-normal">Site</th>
+                  <th scope="col" className="py-3 pr-4 font-normal">Run</th>
+                  <th scope="col" className="py-3 pr-4 font-normal">Score</th>
+                  <th scope="col" className="py-3 pr-4 font-normal">Status</th>
+                  <th scope="col" className="py-3 pr-[22px] font-normal">
+                    <span className="sr-only">Link</span>
+                  </th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {rows.map((a) => {
+                  const link = runLink(a);
+                  return (
+                    <tr key={a.id} className="border-t border-white/[.06]">
+                      <td className="px-[22px] py-3 font-mono">{siteLabel(a.input_url)}</td>
+                      <td className="py-3 pr-4 text-muted">{fmtWhen(a.created_at)}</td>
+                      <td className="py-3 pr-4 font-mono">{a.status === 'complete' || a.status === 'partial' ? a.score ?? '—' : '—'}</td>
+                      <td className="py-3 pr-4">
+                        <StatusBadge status={a.status} />
+                        {a.error_code && <span className="ml-2 text-muted">{errorCopy(a.error_code).message}</span>}
+                      </td>
+                      <td className="py-3 pr-[22px] text-right">
+                        <Link to={link.to} aria-label={`${link.label}: ${siteLabel(a.input_url)}, ${fmtWhen(a.created_at)}`}>
+                          Open
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {loading && (
+          <p aria-busy="true" className="px-[22px] py-3 text-muted">
+            Loading…
+          </p>
+        )}
+        {rows && rows.length < count && !loading && (
+          <button type="button" onClick={() => void more()} className="w-full border-t border-white/[.06] px-[22px] py-3 text-left text-[14px] font-medium text-link">
+            Show {Math.min(50, count - rows.length)} more
+          </button>
+        )}
       </div>
     </details>
   );

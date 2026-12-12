@@ -74,7 +74,7 @@ const ExpiredRow = z.object({ id: z.string().uuid(), user_id: z.string().uuid() 
 export function supabaseRetention(db: SupabaseClient): RetentionStore & BlobRemover {
   return {
     async listExpired(beforeIso, limit) {
-      const { data, error } = await db.from('audits').select('id,user_id').lt('created_at', beforeIso).order('created_at').limit(limit);
+      const { data, error } = await db.from('audits').select('id,user_id').eq('pinned', false).lt('created_at', beforeIso).order('created_at').limit(limit);
       if (error) throw new Error(`listExpired: ${error.message}`);
       return z.array(ExpiredRow).parse(data ?? []);
     },

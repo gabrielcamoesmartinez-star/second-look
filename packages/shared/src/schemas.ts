@@ -144,6 +144,22 @@ export const SharedAuditRow = AuditRow.omit({
 });
 export type SharedAuditRow = z.infer<typeof SharedAuditRow>;
 
+/** One row of list_sites(): a site and its runs, aggregated over all of the user's audits. */
+export const SiteRow = z.object({
+  site: z.string(),
+  runs: z.number().int(),
+  latest_id: z.string().uuid(),
+  latest_status: AuditStatus,
+  latest_at: z.string(),
+  input_url: z.string(),
+  finished_id: z.string().uuid().nullable(),
+  finished_score: z.coerce.number().nullable(),
+  finished_at: z.string().nullable(),
+  screenshot_path: z.string().nullable(),
+  scores: z.array(z.coerce.number()),
+});
+export type SiteRow = z.infer<typeof SiteRow>;
+
 export const AuditStepRow = z.object({
   audit_id: z.string().uuid(),
   step: StepName,

@@ -44,7 +44,7 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
   const slots = assignSlots(markers);
   const description =
     `First mobile screen of ${site}` +
-    (markers.length ? `. ${markers.map((m) => `${m.result === 'pass' ? 'Passed' : 'Failed'}: ${m.name}`).join('. ')}.` : '.');
+    (markers.length ? `. ${markers.map((m) => `${m.result === 'pass' ? 'Passed' : 'Failed'}: ${m.label}`).join('. ')}.` : '.');
   return (
     <div className="relative" style={{ width: W, height: H }}>
       <svg className="absolute left-0 top-0 overflow-visible" width={W} height={H} aria-hidden="true" fill="none">
@@ -77,7 +77,7 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
           {markers.map((m) => {
             const b = px(m);
             return (
-              <div key={m.name} className="absolute overflow-hidden rounded-[7px]" style={b}>
+              <div key={m.label} className="absolute overflow-hidden rounded-[7px]" style={b}>
                 <img src={shot} alt="" className="absolute max-w-none" style={{ width: SCREEN_W, left: -b.left, top: -b.top }} />
                 <div
                   className="absolute inset-0 rounded-[7px] border-2"
@@ -96,7 +96,7 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
           const y0 = SY + b.top + b.height / 2;
           const y1 = slots[i]! + LINE_OFFSET;
           return (
-            <g key={m.name}>
+            <g key={m.label}>
               <path d={`M${x0} ${y0} H${ELBOW_X} V${y1} H${LABEL_X}`} stroke={COLOR[m.result]} strokeWidth={1.2} strokeDasharray="3 3" />
               <circle cx={x0} cy={y0} r={2.5} fill={COLOR[m.result]} />
             </g>
@@ -106,15 +106,15 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
 
       {markers.map((m, i) => (
         <div
-          key={m.name}
+          key={m.label}
           aria-hidden="true"
-          className="absolute flex max-w-[228px] items-start gap-2.5 rounded-xl border border-white/[.14] bg-[#0e0e10]/80 px-3.5 py-2.5 text-[13px] leading-snug shadow-[0_12px_30px_rgba(0,0,0,.5)] backdrop-blur-md"
+          className="absolute flex max-w-[228px] items-start gap-2.5 rounded-xl border border-white/[.14] bg-[#0e0e10]/95 px-3.5 py-2.5 text-[13px] leading-snug shadow-[0_12px_30px_rgba(0,0,0,.5)]"
           style={{ left: LABEL_X, top: slots[i] }}
         >
           <span className="mt-[18px] h-2 w-2 flex-none rounded-full" style={{ background: COLOR[m.result] }} />
           <span>
             <span className="block font-mono text-[11px] uppercase tracking-[.06em] text-muted">{m.result === 'pass' ? 'Passed' : 'Failed'}</span>
-            {m.name}
+            {m.label}
           </span>
         </div>
       ))}
@@ -122,6 +122,45 @@ export function HeroVisual({ shot, site, markers, card }: { shot: string; site: 
       <div className="absolute w-[218px]" style={{ left: LABEL_X, top: 118 }}>
         {card}
       </div>
+    </div>
+  );
+}
+
+const MINI_W = 112;
+const MINI_H = (MINI_W * MOBILE_VIEWPORT.height) / MOBILE_VIEWPORT.width;
+
+/** Phone-sized version: a small screenshot with the same lit-up elements, and their labels listed beside it. */
+export function MiniEvidence({ shot, site, markers }: { shot: string; site: string; markers: HeroMarker[] }) {
+  return (
+    <div className="flex gap-4">
+      <figure
+        role="img"
+        aria-label={`First mobile screen of ${site}${markers.length ? `. ${markers.map((m) => `${m.result === 'pass' ? 'Passed' : 'Failed'}: ${m.label}`).join('. ')}.` : '.'}`}
+        className="relative m-0 flex-none overflow-hidden rounded-[18px] border-[4px] border-[#2a2a2e] bg-[#111]"
+        style={{ width: MINI_W + 8, height: MINI_H + 8 }}
+      >
+        <img src={shot} alt="" width={MINI_W} className="block brightness-[.3] saturate-[.5]" />
+        {markers.map((m) => {
+          const b = { left: (m.box.x / 100) * MINI_W, top: (m.box.y / 100) * MINI_H, width: (m.box.w / 100) * MINI_W, height: (m.box.h / 100) * MINI_H };
+          return (
+            <div key={m.label} className="absolute overflow-hidden rounded-[3px]" style={b}>
+              <img src={shot} alt="" className="absolute max-w-none" style={{ width: MINI_W, left: -b.left, top: -b.top }} />
+              <div className="absolute inset-0 rounded-[3px] border-[1.5px]" style={{ borderColor: COLOR[m.result] }} />
+            </div>
+          );
+        })}
+      </figure>
+      <ul className="flex min-w-0 flex-col justify-center gap-3" aria-hidden="true">
+        {markers.map((m) => (
+          <li key={m.label} className="flex items-start gap-2.5 text-[13.5px] leading-snug">
+            <span className="mt-[18px] h-2 w-2 flex-none rounded-full" style={{ background: COLOR[m.result] }} />
+            <span>
+              <span className="block font-mono text-[11px] uppercase tracking-[.06em] text-muted">{m.result === 'pass' ? 'Passed' : 'Failed'}</span>
+              {m.label}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

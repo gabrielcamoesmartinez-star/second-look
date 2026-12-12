@@ -1,6 +1,6 @@
-import type { AuditRow } from '@second-look/shared';
+import type { AuditRow, SiteRow } from '@second-look/shared';
 import { Link } from 'react-router';
-import { MIN_RUNS_FOR_TREND, scoreTone, type Site } from '../lib/home.ts';
+import { MIN_RUNS_FOR_TREND, scoreTone, trendDelta } from '../lib/home.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 
 const TONE = { pass: 'text-pass', warn: 'text-warn', fail: 'text-fail' } as const;
@@ -21,7 +21,7 @@ export function fmtWhen(iso: string, now = new Date()): string {
 export function Score({ score, className = '' }: { score: number | null; className?: string }) {
   if (score === null) {
     return (
-      <span className={`font-mono font-medium leading-none text-[#666] ${className}`} aria-label="No score">
+      <span className={`font-mono font-medium leading-none text-[#777] ${className}`} aria-label="No score">
         —
       </span>
     );
@@ -29,7 +29,26 @@ export function Score({ score, className = '' }: { score: number | null; classNa
   return (
     <span className={`font-mono font-medium leading-none tracking-[-.04em] ${TONE[scoreTone(score)]} ${className}`} aria-label={`Score ${score} out of 100`}>
       {score}
-      <small className="text-[14px] font-normal tracking-normal text-[#777]">/100</small>
+      <small className="text-[14px] font-normal tracking-normal text-[#8f8f8f]" aria-hidden="true">
+        /100
+      </small>
+    </span>
+  );
+}
+
+/** "▼ 29 since first run" — the change from the first finished run to the latest. */
+export function Delta({ scores, className = '' }: { scores: number[]; className?: string }) {
+  const t = trendDelta(scores);
+  if (!t) return null;
+  const { delta, runs } = t;
+  const text = delta === 0 ? 'No change' : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)}`;
+  const label = delta === 0 ? `No change over ${runs} runs` : `${delta > 0 ? 'Up' : 'Down'} ${Math.abs(delta)} points since the first of ${runs} runs`;
+  return (
+    <span className={`text-[13px] ${className}`} aria-label={label}>
+      <span aria-hidden="true">
+        <span className={`font-mono font-medium ${delta > 0 ? 'text-pass' : delta < 0 ? 'text-fail' : 'text-muted'}`}>{text}</span>
+        <span className="text-muted"> since first run</span>
+      </span>
     </span>
   );
 }
@@ -41,50 +60,67 @@ export function Trend({ scores, className = '' }: { scores: number[]; className?
   return (
     <span className={`flex h-[30px] items-end gap-1 ${className}`} role="img" aria-label={`Last ${last.length} scores: ${last.join(', ')}`}>
       {last.map((s, i) => (
-        <span
-          key={i}
-          className={`w-[9px] rounded-sm ${i === last.length - 1 ? BAR[scoreTone(s)] : 'bg-white/20'}`}
-          style={{ height: `${Math.max(s, 6)}%` }}
-        />
+        <span key={i} className={`w-[9px] rounded-sm ${i === last.length - 1 ? BAR[scoreTone(s)] : 'bg-white/20'}`} style={{ height: `${Math.max(s, 6)}%` }} />
       ))}
     </span>
   );
 }
 
 /** Where a run's link goes, and what it says. */
-export function runLink(a: AuditRow): { to: string; label: string } {
+export function runLink(a: Pick<AuditRow, 'id' | 'status'>): { to: string; label: string } {
   if (a.status === 'queued' || a.status === 'running') return { to: `/audits/${a.id}/running`, label: 'Watch progress' };
   if (a.status === 'failed') return { to: `/audits/${a.id}`, label: 'See what went wrong' };
   return { to: `/audits/${a.id}`, label: 'Open report' };
 }
 
-export function SiteCard({ site, thumb, onRerun }: { site: Site; thumb: string | null; onRerun: (url: string) => void }) {
-  const a = site.latest;
-  const runs = `${site.runs.length} run${site.runs.length === 1 ? '' : 's'}`;
-  const link = runLink(a);
+const NO_RESULT: Record<SiteRow['latest_status'], string> = {
+  queued: 'Audit in progress.',
+  running: 'Audit in progress.',
+  cancelled: 'Cancelled before a result.',
+  failed: "Couldn't be audited.",
+  complete: 'No score for this run.',
+  partial: 'No score for this run.',
+};
+
+const runsText = (n: number) => `${n} run${n === 1 ? '' : 's'}`;
+
+export function SiteCard({ site, onRerun }: { site: SiteRow; onRerun: (url: string) => void }) {
+  const finished = site.finished_id !== null;
+  const latestDiffers = finished && site.latest_id !== site.finished_id;
   return (
-    <article className="card grid grid-cols-[92px_1fr] sm:block" aria-label={site.key}>
-      <div className="relative overflow-hidden border-r border-white/[.07] bg-[#111] sm:h-[120px] sm:border-b sm:border-r-0" aria-hidden="true">
-        {thumb && <img src={thumb} alt="" loading="lazy" className="absolute left-0 top-0 w-full brightness-[.36] contrast-[1.1] grayscale" />}
+    <article className="card flex flex-col p-5" aria-label={site.site}>
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="min-w-0 truncate font-mono text-sm font-normal">{site.site}</h3>
+        {(!finished || latestDiffers) && <StatusBadge status={site.latest_status} />}
       </div>
-      <div className="px-4 py-3.5 sm:px-5 sm:pb-5 sm:pt-[18px]">
-        <h3 className="truncate font-mono text-[13px] font-normal sm:text-sm">{site.key}</h3>
-        <div className="mt-1.5 flex min-h-0 items-end justify-between sm:mt-3.5 sm:min-h-[44px]">
-          <Score score={a.status === 'complete' || a.status === 'partial' ? a.score : null} className="text-[30px] sm:text-[42px]" />
-          {site.scores.length >= MIN_RUNS_FOR_TREND ? <Trend scores={site.scores} /> : <span className="text-[13px] text-muted">{runs}</span>}
+
+      {finished ? (
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <div>
+            <Score score={site.finished_score} className="block text-[40px]" />
+            <Delta scores={site.scores} className="mt-2 block" />
+          </div>
+          <Trend scores={site.scores} />
         </div>
-        <div className="mt-2.5 flex items-center justify-between border-t border-white/[.07] pt-2.5 text-[13px] text-muted sm:mt-3.5 sm:pt-3.5">
-          <StatusBadge status={a.status} />
-          <span>{site.scores.length >= MIN_RUNS_FOR_TREND ? `${runs} · ` : ''}{fmtWhen(a.created_at)}</span>
-        </div>
-        {a.status === 'cancelled' ? (
-          <button type="button" onClick={() => onRerun(a.input_url)} className="mt-2 text-[13.5px] font-medium text-link sm:mt-3 sm:text-sm">
+      ) : (
+        <p className="mt-4 text-[14px] text-muted">{NO_RESULT[site.latest_status]}</p>
+      )}
+
+      <p className="mt-4 border-t border-white/[.07] pt-3.5 text-[13px] text-muted">
+        {runsText(site.runs)} · {finished && !latestDiffers ? fmtWhen(site.finished_at!) : `last ${fmtWhen(site.latest_at)}`}
+        {latestDiffers && site.latest_status !== 'queued' && site.latest_status !== 'running' && <> · result from {fmtWhen(site.finished_at!)}</>}
+      </p>
+
+      <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-medium">
+        {(site.latest_status === 'queued' || site.latest_status === 'running') && (
+          <Link to={`/audits/${site.latest_id}/running`}>Watch progress →</Link>
+        )}
+        {finished && <Link to={`/audits/${site.finished_id}`}>Open report →</Link>}
+        {!finished && site.latest_status === 'failed' && <Link to={`/audits/${site.latest_id}`}>See what went wrong →</Link>}
+        {site.latest_status === 'cancelled' && (
+          <button type="button" onClick={() => onRerun(site.input_url)} className="font-medium text-link">
             Run it again →
           </button>
-        ) : (
-          <Link to={link.to} className="mt-2 inline-block text-[13.5px] font-medium sm:mt-3 sm:text-sm">
-            {link.label} →
-          </Link>
         )}
       </div>
     </article>

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout.tsx';
@@ -8,11 +8,12 @@ import { isConfigured } from './lib/supabase.ts';
 import { AuthCallback } from './pages/AuthCallback.tsx';
 import { Audits } from './pages/Audits.tsx';
 import { Login } from './pages/Login.tsx';
-import { Report } from './pages/Report.tsx';
-import { Running } from './pages/Running.tsx';
-import { Shared } from './pages/Shared.tsx';
-import { Print } from './pages/Print.tsx';
-import { Account, AccountDeleted } from './pages/Account.tsx';
+const Report = lazy(() => import('./pages/Report.tsx').then((m) => ({ default: m.Report })));
+const Running = lazy(() => import('./pages/Running.tsx').then((m) => ({ default: m.Running })));
+const Shared = lazy(() => import('./pages/Shared.tsx').then((m) => ({ default: m.Shared })));
+const Print = lazy(() => import('./pages/Print.tsx').then((m) => ({ default: m.Print })));
+const Account = lazy(() => import('./pages/Account.tsx').then((m) => ({ default: m.Account })));
+const AccountDeleted = lazy(() => import('./pages/Account.tsx').then((m) => ({ default: m.AccountDeleted })));
 import '@fontsource-variable/inter';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
@@ -33,6 +34,7 @@ function App() {
       <QuotaProvider>
       <BrowserRouter>
         <Layout>
+          <Suspense fallback={<p aria-busy="true" className="p-8 text-muted">Loading…</p>}>
           <Routes>
             {/* The landing page is Stage 5; until then / goes to the app. */}
             <Route path="/" element={<Navigate to="/audits" replace />} />
@@ -56,6 +58,7 @@ function App() {
               }
             />
           </Routes>
+          </Suspense>
         </Layout>
       </BrowserRouter>
       </QuotaProvider>

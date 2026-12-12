@@ -73,7 +73,7 @@ test('signed in, a new user sees the empty audits page and their quota', async (
   await expect(page.getByText('No audits yet.')).toBeVisible();
   await expect(page.getByLabel('3 of 3 audits left today')).toBeVisible();
   // Before the first audit, the hero shows the labelled example.
-  await expect(page.getByText('Example', { exact: true })).toBeVisible();
+  await expect(page.getByText('Example · a real audit').filter({ visible: true })).toBeVisible();
 });
 
 test('audit the fixture site: running steps, report, PDF', async ({ page, baseURL }) => {
