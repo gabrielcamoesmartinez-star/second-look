@@ -11,6 +11,7 @@ import { Report } from './pages/Report.tsx';
 import { Running } from './pages/Running.tsx';
 import { Shared } from './pages/Shared.tsx';
 import { Print } from './pages/Print.tsx';
+import { Account, AccountDeleted } from './pages/Account.tsx';
 import './index.css';
 
 function App() {
@@ -37,6 +38,8 @@ function App() {
             {/* Not behind RequireAuth: the worker opens it with a print token. */}
             <Route path="/audits/:id/print" element={<Print />} />
             <Route path="/r/:shareToken" element={<Shared />} />
+            <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+            <Route path="/account-deleted" element={<AccountDeleted />} />
             <Route
               path="*"
               element={

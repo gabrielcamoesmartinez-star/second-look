@@ -17,6 +17,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <nav className="flex items-center gap-4 text-sm">
             <Link to="/audits">Audits</Link>
             <span className="text-dim">{session.user.email}</span>
+            <Link to="/account">Account</Link>
             <button className="text-link underline" onClick={() => void supabase.auth.signOut()}>Sign out</button>
           </nav>
         )}

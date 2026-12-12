@@ -39,6 +39,7 @@ async function callFunction(name: string, body: unknown): Promise<ApiResult> {
 }
 
 export const cancelAudit = (auditId: string) => callFunction('cancel-audit', { auditId });
+export const deleteAccount = () => callFunction('delete-account', { confirm: 'DELETE' });
 export const flagCheck = (checkResultId: string, note: string | null, remove = false) =>
   callFunction('flag-check', { checkResultId, note: note ?? undefined, remove });
 
