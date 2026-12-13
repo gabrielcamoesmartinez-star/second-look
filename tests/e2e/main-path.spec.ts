@@ -119,6 +119,7 @@ test('delete the account from the Account page', async ({ page }) => {
   await signIn(page);
   await page.goto('/audits');
   await page.getByRole('link', { name: 'Account' }).click();
+  await page.getByRole('button', { name: 'Delete account…' }).click();
   await page.getByLabel('Type DELETE to confirm').fill('DELETE');
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await expect(page).toHaveURL(/\/account-deleted$/);

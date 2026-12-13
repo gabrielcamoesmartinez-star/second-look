@@ -17,5 +17,12 @@ export function AuthCallback() {
   if (errorCode) return <Navigate to="/login?error=expired" replace />;
   if (session) return <Navigate to="/audits" replace />;
   if (failed) return <Navigate to="/login?error=expired" replace />;
-  return <p aria-busy="true" className="p-8 text-muted">Signing you in…</p>;
+  return (
+    <main aria-busy="true" className="grid min-h-[60vh] place-items-center px-5">
+      <div className="fade-up flex flex-col items-center gap-5">
+        <span aria-hidden="true" className="h-9 w-9 animate-spin rounded-full border-2 border-white/10 border-t-link motion-reduce:animate-none" />
+        <p className="font-mono text-xs uppercase tracking-[.08em] text-muted">Signing you in…</p>
+      </div>
+    </main>
+  );
 }
