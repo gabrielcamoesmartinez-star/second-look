@@ -1,5 +1,5 @@
 import { errorCopy, MAX_STEP_ATTEMPTS, MOBILE_VIEWPORT, PIPELINE_STEPS, type AuditStepRow, type StepName } from '@second-look/shared';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { LogoMark } from '../components/Logo.tsx';
 import { cancelAudit, signedArtifactUrl, TERMINAL } from '../lib/api.ts';
@@ -153,9 +153,16 @@ function CancelControls({
   setState: (s: { asking: boolean; busy: boolean; error: string | null }) => void;
   onConfirm: () => void;
 }) {
+  // Keyboard focus: into "Keep running" (the safe choice) when asking, back to "Cancel audit" after.
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const wasAsking = useRef(false);
+  useEffect(() => {
+    if (wasAsking.current && !state.asking) cancelButton.current?.focus();
+    wasAsking.current = state.asking;
+  }, [state.asking]);
   if (!state.asking) {
     return (
-      <button type="button" onClick={() => setState({ asking: true, busy: false, error: null })} className="btn-ghost h-11 px-5 text-[14.5px]">
+      <button ref={cancelButton} type="button" onClick={() => setState({ asking: true, busy: false, error: null })} className="btn-ghost h-11 px-5 text-[14.5px]">
         Cancel audit
       </button>
     );
@@ -176,7 +183,7 @@ function CancelControls({
         {state.busy ? 'Cancelling…' : 'Yes, cancel'}
       </button>
       {!state.busy && (
-        <button type="button" onClick={() => setState({ asking: false, busy: false, error: null })} className="btn-ghost h-10 px-4 text-[14px]">
+        <button autoFocus type="button" onClick={() => setState({ asking: false, busy: false, error: null })} className="btn-ghost h-10 px-4 text-[14px]">
           Keep running
         </button>
       )}

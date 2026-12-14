@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { RETENTION_DAYS } from '@second-look/shared';
 import { deleteAccount, listRunsLite } from '../lib/api.ts';
@@ -149,6 +149,13 @@ function DeleteAccount() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ready = confirm === 'DELETE';
+  // Keyboard focus goes back to "Delete account…" when the confirm form closes.
+  const openButton = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) openButton.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -188,7 +195,7 @@ function DeleteAccount() {
           </p>
         </div>
         {!open && (
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={false} aria-controls="delete-form" className="btn-ghost h-11 text-sm text-fail">
+          <button ref={openButton} type="button" onClick={() => setOpen(true)} aria-expanded={false} aria-controls="delete-form" className="btn-ghost h-11 text-sm text-fail">
             Delete account…
           </button>
         )}
