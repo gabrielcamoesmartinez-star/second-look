@@ -5,3 +5,10 @@ Disallow: /robots-test
 
 User-agent: *
 Allow: /
+Disallow: /audits
+Disallow: /account
+Disallow: /r/
+Disallow: /e2e/
+Disallow: /auth/
+
+Sitemap: https://second-look-pink.vercel.app/sitemap.xml

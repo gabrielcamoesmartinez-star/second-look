@@ -11,6 +11,9 @@ export function Layout({ children }: { children: ReactNode }) {
   const { refresh } = useQuota();
   // Re-read the quota when moving between pages (e.g. back from a running audit).
   useEffect(refresh, [pathname, refresh]);
+  useEffect(() => {
+    document.title = pageTitle(pathname);
+  }, [pathname]);
   // The print page is the PDF and the landing page has its own header: no app chrome.
   if (pathname.endsWith('/print') || pathname === '/') return <>{children}</>;
   return (
@@ -145,4 +148,22 @@ function AccountMenu({ email }: { email: string }) {
       )}
     </div>
   );
+}
+
+const BASE_TITLE = 'Second Look · See why your website loses enquiries';
+const TITLES: Record<string, string> = {
+  '/login': 'Sign in',
+  '/audits': 'Your audits',
+  '/account': 'Account',
+  '/account-deleted': 'Account deleted',
+  '/privacy': 'Privacy',
+  '/terms': 'Terms',
+  '/bot': 'Our crawler',
+};
+
+/** Tab title per route. Report pages set their own once the site is known. */
+export function pageTitle(pathname: string): string {
+  if (pathname === '/') return BASE_TITLE;
+  const t = TITLES[pathname] ?? (pathname.endsWith('/running') ? 'Running audit' : pathname.startsWith('/audits/') || pathname.startsWith('/r/') ? 'Report' : 'Page not found');
+  return `${t} · Second Look`;
 }
