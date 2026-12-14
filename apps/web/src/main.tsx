@@ -7,12 +7,17 @@ import { QuotaProvider } from './lib/quota.tsx';
 import { isConfigured } from './lib/supabase.ts';
 import { AuthCallback } from './pages/AuthCallback.tsx';
 import { Audits } from './pages/Audits.tsx';
+import { Landing } from './pages/Landing.tsx';
 import { Login } from './pages/Login.tsx';
 const Report = lazy(() => import('./pages/Report.tsx').then((m) => ({ default: m.Report })));
 const Running = lazy(() => import('./pages/Running.tsx').then((m) => ({ default: m.Running })));
 const Shared = lazy(() => import('./pages/Shared.tsx').then((m) => ({ default: m.Shared })));
 const Print = lazy(() => import('./pages/Print.tsx').then((m) => ({ default: m.Print })));
 const Account = lazy(() => import('./pages/Account.tsx').then((m) => ({ default: m.Account })));
+const Privacy = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Terms })));
+const Bot = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Bot })));
+const NotFound = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.NotFound })));
 const AccountDeleted = lazy(() => import('./pages/Account.tsx').then((m) => ({ default: m.AccountDeleted })));
 import '@fontsource-variable/inter';
 import '@fontsource/instrument-serif/400-italic.css';
@@ -36,8 +41,7 @@ function App() {
         <Layout>
           <Suspense fallback={<p aria-busy="true" className="p-8 text-muted">Loading…</p>}>
           <Routes>
-            {/* The landing page is Stage 5; until then / goes to the app. */}
-            <Route path="/" element={<Navigate to="/audits" replace />} />
+            <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/audits" element={<RequireAuth><Audits /></RequireAuth>} />
@@ -48,15 +52,10 @@ function App() {
             <Route path="/r/:shareToken" element={<Shared />} />
             <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
             <Route path="/account-deleted" element={<AccountDeleted />} />
-            <Route
-              path="*"
-              element={
-                <main className="p-8">
-                  <h1 className="text-2xl">Page not found</h1>
-                  <Link to="/audits" className="mt-2 inline-block text-link underline">Go to your audits</Link>
-                </main>
-              }
-            />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/bot" element={<Bot />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
         </Layout>

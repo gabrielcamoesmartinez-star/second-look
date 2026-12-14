@@ -345,7 +345,7 @@ function StickyBar({ score, site, fixes, action }: { score: number | null; site:
   );
 }
 
-function Gauge({ score, history, weights }: { score: number | null; history: History | null; weights: { categories: Record<string, { effectiveWeight: number }> } | undefined }) {
+export function Gauge({ score, history, weights }: { score: number | null; history: History | null; weights: { categories: Record<string, { effectiveWeight: number }> } | undefined }) {
   const [ref, shown] = useReveal<HTMLDivElement>();
   const n = useCountUp(score ?? 0, shown);
   const tone = score === null ? null : scoreTone(score);

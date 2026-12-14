@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => {
       __AUDITS_PER_USER_PER_DAY__: JSON.stringify(Number(env['AUDITS_PER_USER_PER_DAY'] ?? '3')),
       // Booking link on the PDF. Empty = the booking box is hidden (never a placeholder).
       __BOOKING_URL__: JSON.stringify(env['BOOKING_URL'] ?? ''),
+      // Contact address on the privacy, terms and crawler pages. Empty = "to be added" note.
+      __CONTACT_EMAIL__: JSON.stringify(env['CONTACT_EMAIL'] ?? ''),
     },
     build: { sourcemap: true },
   };

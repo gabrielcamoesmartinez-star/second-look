@@ -7,3 +7,4 @@ export * from './checks.ts';
 export * from './scoring.ts';
 export * from './fixes.ts';
 export * from './capture.ts';
+export * from './claims.ts';

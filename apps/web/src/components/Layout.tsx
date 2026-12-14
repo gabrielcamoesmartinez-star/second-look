@@ -11,8 +11,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const { refresh } = useQuota();
   // Re-read the quota when moving between pages (e.g. back from a running audit).
   useEffect(refresh, [pathname, refresh]);
-  // The print page is the PDF: no app chrome.
-  if (pathname.endsWith('/print')) return <>{children}</>;
+  // The print page is the PDF and the landing page has its own header: no app chrome.
+  if (pathname.endsWith('/print') || pathname === '/') return <>{children}</>;
   return (
     <div className="relative isolate min-h-screen overflow-x-clip">
       <div className="atmosphere" aria-hidden="true">
@@ -23,7 +23,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </a>
       <header>
         <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-5 py-4 sm:gap-7 sm:px-10 sm:py-5">
-          <Link to="/audits" aria-label="Second Look, your audits" className="rounded-md">
+          <Link to={session ? "/audits" : "/"} aria-label={session ? "Second Look, your audits" : "Second Look, home"} className="rounded-md">
             <Wordmark />
           </Link>
           {session && (

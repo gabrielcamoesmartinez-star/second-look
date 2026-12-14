@@ -141,3 +141,9 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 - Stage 4: DONE.
 ## Stage 5 — landing page and launch · NOT STARTED
 ## Stage 6 — README and case study · NOT STARTED
+
+## Stage 5 — landing and launch · IN PROGRESS
+- packages/shared/src/claims.ts: checksCount (from the check library, unit-tested), freeTierLine (from the quota default, tested), evidencePerAnswer, medianDurationSeconds hidden (measured 14 Dec: 15 completed audits, median 37.3 s; shown from 20).
+- Landing page `/` from the approved mockup (14 Dec): hero with TypingBox (pure timing in lib/typing.ts, reduced-motion test), stats row from CLAIMS, sample report = the pinned real audit of canalizadordelisboa.pt (12 Dec, score 80) loaded from its share link (annotated screenshot, 8 answers, gauge, fix), the 8 checks with their reasons, How it works, closing CTA, footer. Headline changed from the canvas ("judged by people" isn't true while eval labels are unreviewed drafts).
+- /privacy, /terms, /bot drafts with the "Draft. Review before launch." note, built from config (retention, quota, viewport, redirects, timeouts, user agent). Contact address comes from CONTACT_EMAIL (Vercel env); unset shows "[contact address to be added before launch]". 404 page in the app style.
+- Still to do: SEO (title, description, OG/Twitter, OG image, sitemap, robots.txt), security headers, observability (/admin/stats, Sentry if DSN), Lighthouse CI ≥90, run Second Look on its own landing page.
