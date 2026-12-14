@@ -142,7 +142,7 @@ export function Print() {
           )}
           {fixes.length > 0 && (
             <p className="m-0 text-[9pt]" style={{ color: MUTED }}>
-              {fixes.length > 3 ? `All ${fixes.length} fixes` : 'Each fix'}, with what we found, and the full checklist are on the following pages.
+              {fixes.length === 1 ? 'The fix' : `All ${fixes.length} fixes`}, with what we found, and the full checklist come after this page.
             </p>
           )}
         </div>
