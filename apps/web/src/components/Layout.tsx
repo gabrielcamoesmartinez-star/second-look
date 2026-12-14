@@ -159,6 +159,7 @@ const TITLES: Record<string, string> = {
   '/privacy': 'Privacy',
   '/terms': 'Terms',
   '/bot': 'Our crawler',
+  '/admin/stats': 'Stats',
 };
 
 /** Tab title per route. Report pages set their own once the site is known. */

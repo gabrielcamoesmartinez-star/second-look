@@ -131,3 +131,24 @@ export function supabaseQueue(db: SupabaseClient, workerId: string) {
   };
 }
 export type Queue = ReturnType<typeof supabaseQueue>;
+
+/** Once a minute: tells /admin/stats this worker is alive and which daily AI limit it enforces. */
+export function supabaseWorkerStatus(db: SupabaseClient, workerId: string) {
+  return {
+    async report(status: { dailyAiBudgetUsd: number; concurrency: number; version: string }) {
+      const { error } = await db.from('worker_status').upsert(
+        {
+          worker_id: workerId,
+          last_seen_at: new Date().toISOString(),
+          daily_ai_budget_usd: status.dailyAiBudgetUsd,
+          concurrency: status.concurrency,
+          version: status.version,
+        },
+        { onConflict: 'worker_id' },
+      );
+      if (error) throw new Error(`worker_status: ${error.message}`);
+      // Old rows from restarted workers are dropped after a day.
+      await db.from('worker_status').delete().lt('last_seen_at', new Date(Date.now() - 86_400_000).toISOString());
+    },
+  };
+}

@@ -18,6 +18,7 @@ const Privacy = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m
 const Terms = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Terms })));
 const Bot = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Bot })));
 const NotFound = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.NotFound })));
+const AdminStats = lazy(() => import('./pages/AdminStats.tsx').then((m) => ({ default: m.AdminStats })));
 const AccountDeleted = lazy(() => import('./pages/Account.tsx').then((m) => ({ default: m.AccountDeleted })));
 import '@fontsource-variable/inter';
 import '@fontsource/instrument-serif/400-italic.css';
@@ -52,6 +53,7 @@ function App() {
             <Route path="/r/:shareToken" element={<Shared />} />
             <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
             <Route path="/account-deleted" element={<AccountDeleted />} />
+            <Route path="/admin/stats" element={<RequireAuth><AdminStats /></RequireAuth>} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/bot" element={<Bot />} />

@@ -10,5 +10,6 @@ Disallow: /account
 Disallow: /r/
 Disallow: /e2e/
 Disallow: /auth/
+Disallow: /admin/
 
 Sitemap: https://second-look-pink.vercel.app/sitemap.xml

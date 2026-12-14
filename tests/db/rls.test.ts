@@ -352,3 +352,26 @@ describe('stage 4: list_sites', () => {
     await expect(as('anon', null, () => db.query('select * from list_sites()'))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('stage 5: admin_stats', () => {
+  it('only admins can read it, and it counts every user’s audits', async () => {
+    const admin = (await db.query(`insert into auth.users (email) values ('adm@t.local') returning id`)).rows[0].id;
+    const user = (await db.query(`insert into auth.users (email) values ('usr@t.local') returning id`)).rows[0].id;
+    await db.query(`insert into app_admins (user_id) values ($1)`, [admin]);
+    for (const [status, ms, code] of [['complete', 30000, null], ['complete', 40000, null], ['failed', null, 'fetch_timeout'], ['cancelled', null, null]] as const) {
+      await db.query(`insert into audits (user_id, input_url, status, duration_ms, error_code) values ($1, 'https://s.example', $2, $3, $4)`, [user, status, ms, code]);
+    }
+    await expect(as('authenticated', user, () => db.query('select admin_stats(7)'))).rejects.toThrow(/forbidden/);
+    await expect(as('anon', null, () => db.query('select admin_stats(7)'))).rejects.toThrow(/permission denied/);
+    await expect(as('authenticated', user, () => db.query('select * from app_admins'))).rejects.toThrow(/permission denied/);
+    const s = (await as('authenticated', admin, () => db.query('select admin_stats(7) as s'))).rows[0].s;
+    expect(s.days).toHaveLength(7);
+    expect(s.totals.finished).toBeGreaterThanOrEqual(2);
+    expect(s.totals.failed).toBeGreaterThanOrEqual(1);
+    expect(s.errors.find((e: { code: string }) => e.code === 'fetch_timeout')).toBeTruthy();
+    expect(Number(s.totals.p50_ms)).toBeGreaterThan(0);
+    for (const k of ['prev', 'steps', 'ai', 'budget', 'queue', 'workers', 'recent']) expect(s).toHaveProperty(k);
+    expect(s.recent.length).toBeGreaterThanOrEqual(4);
+    await expect(as('authenticated', user, () => db.query('select * from worker_status'))).rejects.toThrow(/permission denied/);
+  });
+});

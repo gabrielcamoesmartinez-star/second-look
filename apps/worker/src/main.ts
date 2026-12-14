@@ -12,7 +12,7 @@ import { createAnthropicClient } from './ai/anthropic.ts';
 import { runAudit } from './pipeline/run.ts';
 import { createPdfRenderer } from './pipeline/pdf.ts';
 import type { Browser } from 'playwright';
-import { serviceClient, supabaseBlobs, supabaseQueue, supabaseRetention, supabaseStore } from './supabase.ts';
+import { serviceClient, supabaseWorkerStatus, supabaseBlobs, supabaseQueue, supabaseRetention, supabaseStore } from './supabase.ts';
 import { sweepExpired } from './retention.ts';
 
 const env = loadEnv();
@@ -61,6 +61,16 @@ const runner = createRunner({
 });
 
 runner.start();
+
+// Heartbeat for /admin/stats. The version is the deployed commit on Railway, else the package version.
+const workerStatus = supabaseWorkerStatus(db, workerId);
+const version = process.env['RAILWAY_GIT_COMMIT_SHA']?.slice(0, 7) ?? '0.1.0';
+const reportStatus = () =>
+  workerStatus
+    .report({ dailyAiBudgetUsd: env.DAILY_AI_BUDGET_USD, concurrency: Math.min(env.WORKER_CONCURRENCY, MAX_CONCURRENT_JOBS), version })
+    .catch((e: unknown) => log.warn('worker status report failed', { err: e instanceof Error ? e.message : String(e) }));
+void reportStatus();
+setInterval(() => void reportStatus(), 60_000).unref();
 
 // 90-day retention: once a minute after start, then hourly. Never overlaps itself.
 const retention = supabaseRetention(db);

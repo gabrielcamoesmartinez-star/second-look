@@ -162,3 +162,48 @@ export async function listRunsLite(): Promise<z.infer<typeof SiteRun>[]> {
   if (error) throw new Error(error.message);
   return z.array(SiteRun).parse(data ?? []);
 }
+
+const AdminDay = z.object({ day: z.string(), total: z.coerce.number(), finished: z.coerce.number(), failed: z.coerce.number(), cancelled: z.coerce.number(), ai_usd: z.coerce.number() });
+const num = z.coerce.number();
+const numOrNull = z.coerce.number().nullable();
+export const AdminStats = z.object({
+  since: z.string(),
+  days: z.array(AdminDay),
+  totals: z.object({
+    audits: num,
+    finished: num,
+    failed: num,
+    cancelled: num,
+    in_progress: num,
+    p50_ms: numOrNull,
+    p95_ms: numOrNull,
+    ai_usd: num,
+    users: num,
+  }),
+  prev: z.object({ audits: num, finished: num, failed: num, p50_ms: numOrNull, ai_usd: num }),
+  errors: z.array(z.object({ code: z.string(), count: num })),
+  steps: z.array(z.object({ step: z.string(), runs: num, avg_ms: numOrNull, p95_ms: numOrNull, failed: num, retried: num, top_error: z.string().nullable() })),
+  ai: z.object({
+    answers: num,
+    unsure: num,
+    flags: num,
+    by_check: z.array(z.object({ check_id: z.string(), answers: num, unsure: num, flags: num })),
+  }),
+  budget: z.object({ today_usd: num, limit_usd: numOrNull }),
+  queue: z.object({ waiting: num, running: num, oldest_wait_s: numOrNull, stale: num }),
+  workers: z.array(z.object({ worker_id: z.string(), last_seen_at: z.string(), concurrency: numOrNull, version: z.string().nullable() })),
+  recent: z.array(
+    z.object({ id: z.string(), input_url: z.string(), status: z.string(), score: numOrNull, duration_ms: numOrNull, error_code: z.string().nullable(), created_at: z.string() }),
+  ),
+});
+export type AdminStats = z.infer<typeof AdminStats>;
+
+/** Private stats for /admin/stats. 'forbidden' unless the caller is in app_admins. */
+export async function adminStats(days: number): Promise<AdminStats | 'forbidden'> {
+  const { data, error } = await supabase.rpc('admin_stats', { p_days: days });
+  if (error) {
+    if (/forbidden/.test(error.message)) return 'forbidden';
+    throw new Error(error.message);
+  }
+  return AdminStats.parse(data);
+}
