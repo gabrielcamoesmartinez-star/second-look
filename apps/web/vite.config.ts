@@ -16,6 +16,9 @@ export default defineConfig(({ mode }) => {
       __BOOKING_URL__: JSON.stringify(env['BOOKING_URL'] ?? ''),
       // Contact address on the privacy, terms and crawler pages. Empty = "to be added" note.
       __CONTACT_EMAIL__: JSON.stringify(env['CONTACT_EMAIL'] ?? ''),
+      // Error reporting (Sentry). Empty = off. The release is the deployed commit on Vercel.
+      __SENTRY_DSN__: JSON.stringify(env['SENTRY_DSN'] ?? ''),
+      __RELEASE__: JSON.stringify((env['VERCEL_GIT_COMMIT_SHA'] ?? '').slice(0, 7)),
     },
     build: { sourcemap: true },
   };

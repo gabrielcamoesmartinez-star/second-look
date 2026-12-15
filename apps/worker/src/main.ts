@@ -12,12 +12,18 @@ import { createAnthropicClient } from './ai/anthropic.ts';
 import { runAudit } from './pipeline/run.ts';
 import { createPdfRenderer } from './pipeline/pdf.ts';
 import type { Browser } from 'playwright';
+import { captureCrash, flushSentry, initSentry, withSentry } from './sentry.ts';
 import { serviceClient, supabaseWorkerStatus, supabaseBlobs, supabaseQueue, supabaseRetention, supabaseStore } from './supabase.ts';
 import { sweepExpired } from './retention.ts';
 
 const env = loadEnv();
 const workerId = `${hostname()}-${process.pid}-${randomUUID().slice(0, 8)}`;
-const log = createLogger({ service: 'worker', worker_id: workerId });
+const version = process.env['RAILWAY_GIT_COMMIT_SHA']?.slice(0, 7) ?? '0.1.0';
+const sentryOn = initSentry(env.SENTRY_DSN, version);
+const baseLog = createLogger({ service: 'worker', worker_id: workerId });
+// error() also goes to Sentry when SENTRY_DSN is set.
+const log = sentryOn ? withSentry(baseLog, { worker_id: workerId }) : baseLog;
+log.info('worker starting', { version, sentry: sentryOn });
 
 const db = serviceClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 const store = supabaseStore(db);
@@ -51,20 +57,21 @@ const runner = createRunner({
   log,
   run: (auditId, signal, jobLog) =>
     runAudit(auditId, { store, blobs, pagespeed, browser, safeFetch, userAgent, log: jobLog, signal, ai, pricing, dailyAiBudgetUsd: env.DAILY_AI_BUDGET_USD, pdf }),
-  onCrash: (auditId) =>
-    store.updateAudit(auditId, {
+  onCrash: (auditId, err) => {
+    if (sentryOn) captureCrash(err, auditId);
+    return store.updateAudit(auditId, {
       status: 'failed',
       error_code: 'internal',
       error_message: ERROR_COPY.internal.message,
       completed_at: new Date().toISOString(),
-    }),
+    });
+  },
 });
 
 runner.start();
 
 // Heartbeat for /admin/stats. The version is the deployed commit on Railway, else the package version.
 const workerStatus = supabaseWorkerStatus(db, workerId);
-const version = process.env['RAILWAY_GIT_COMMIT_SHA']?.slice(0, 7) ?? '0.1.0';
 const reportStatus = () =>
   workerStatus
     .report({ dailyAiBudgetUsd: env.DAILY_AI_BUDGET_USD, concurrency: Math.min(env.WORKER_CONCURRENCY, MAX_CONCURRENT_JOBS), version })
@@ -93,7 +100,7 @@ for (const sig of ['SIGTERM', 'SIGINT'] as const) {
     log.info('shutdown requested', { signal: sig });
     void runner
       .stop()
-      .then(() => Promise.all([browser.close(), pdfBrowser?.then((b) => b.close())]))
+      .then(() => Promise.all([browser.close(), pdfBrowser?.then((b) => b.close()), sentryOn ? flushSentry() : null]))
       .finally(() => process.exit(0));
   });
 }

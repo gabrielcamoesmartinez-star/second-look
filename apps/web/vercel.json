@@ -12,7 +12,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://zxogxazkzumsxpwwqlfx.supabase.co; font-src 'self'; connect-src 'self' https://zxogxazkzumsxpwwqlfx.supabase.co wss://zxogxazkzumsxpwwqlfx.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://zxogxazkzumsxpwwqlfx.supabase.co; font-src 'self'; connect-src 'self' https://zxogxazkzumsxpwwqlfx.supabase.co wss://zxogxazkzumsxpwwqlfx.supabase.co https://o4512601865388032.ingest.de.sentry.io; media-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",

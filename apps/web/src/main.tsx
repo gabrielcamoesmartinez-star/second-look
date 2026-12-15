@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout.tsx';
 import { AuthProvider, RequireAuth } from './lib/auth.tsx';
 import { QuotaProvider } from './lib/quota.tsx';
+import { startErrorReporting } from './lib/sentry.ts';
 import { isConfigured } from './lib/supabase.ts';
 import { AuthCallback } from './pages/AuthCallback.tsx';
 import { Audits } from './pages/Audits.tsx';
@@ -66,6 +67,8 @@ function App() {
     </AuthProvider>
   );
 }
+
+startErrorReporting();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

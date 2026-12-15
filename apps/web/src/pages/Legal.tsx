@@ -88,6 +88,7 @@ export function Privacy() {
             'Anthropic (Claude AI) receives the phone screenshot and the page text of the site being audited, to answer the checklist and write the summary. It does not receive your email address.',
             'Google PageSpeed Insights receives the address of the site being audited, to measure speed and accessibility.',
             'Supabase stores the database and files and handles sign-in, including sending the sign-in emails. Vercel hosts the website. Railway runs the audit worker.',
+            'Sentry (error reporting, stored in the EU) receives technical details when something breaks: the error, the page address with any tokens removed, and the browser and device type. Not your email, and Sentry is set not to store IP addresses.',
           ]}
         />
       </S>
