@@ -53,6 +53,15 @@ describe('categoryNote', () => {
   });
 });
 
+describe('not applicable', () => {
+  it('is shown as its own result, not unsure, and leaves the count', () => {
+    expect(shownResult({ result: 'not_applicable', confidence: 1 })).toBe('not_applicable');
+    const row = (check_id: string, result: 'pass' | 'fail' | 'not_applicable') => ({ id: check_id, audit_id: check_id, check_id, result, confidence: 1, evidence: '', evidence_selector: null, box: null, source: 'rule' as const });
+    const checks = [row('tap_to_call_first_screen', 'fail'), row('local_business_schema', 'pass'), row('short_contact_form', 'not_applicable')];
+    expect(categoryNote('enquiry', checks, {})).toBe("1 of 2 checks failed · 1 didn't apply");
+  });
+});
+
 describe('shownResult', () => {
   it('turns a low-confidence answer into unsure', () => {
     expect(shownResult({ result: 'fail', confidence: 0.69 })).toBe('unsure');

@@ -114,8 +114,8 @@ export function runRuleChecks(page: PageFacts): RuleFindings {
     : {
         // Nothing to shorten: not applicable, so it's left out of the score and produces no fix.
         ...base('short_contact_form'),
-        result: 'unsure',
-        confidence: 0,
+        result: 'not_applicable',
+        confidence: 1,
         evidence: 'No contact form on the page, so this check does not apply.',
         evidence_selector: null,
         box: null,

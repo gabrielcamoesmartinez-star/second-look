@@ -12,7 +12,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { scoreTone } from '../lib/home.ts';
 import { badgeLabel, groupMarkers } from '../lib/markers.ts';
 import { useCountUp, useReveal } from '../lib/motion.ts';
-import { byCheckOrder, categoryNote, checkName, checkProblem, EFFORT_WORDS, shownResult, unmarkedReason, type History } from '../lib/report.ts';
+import { byCheckOrder, categoryNote, checkName, checkProblem, EFFORT_WORDS, noConfidence, RESULT_LABEL, shownResult, unmarkedReason, type History, type ShownResult } from '../lib/report.ts';
 import { FlagCell } from './FlagCell.tsx';
 import { Gauge } from './Gauge.tsx';
 export { Gauge };
@@ -259,7 +259,7 @@ export function ReportBody({
                 <tr key={c.id} className="border-t border-white/[.06] align-top">
                   <td className="w-[24%] px-[18px] py-3.5 font-medium">{checkName(c.check_id)}</td>
                   <td className="py-3.5 pr-4"><ResultPill r={shownResult(c)} /></td>
-                  <td className="py-3.5 pr-4 font-mono">{c.result === 'unsure' && c.confidence === 0 ? '—' : `${Math.round(c.confidence * 100)}%`}</td>
+                  <td className="py-3.5 pr-4 font-mono">{noConfidence(c) ? '—' : `${Math.round(c.confidence * 100)}%`}</td>
                   <td className="py-3.5 pr-4 text-[13.5px] leading-normal text-[#bdbdbd]">{c.evidence}</td>
                   <td className="whitespace-nowrap py-3.5 pr-4 font-mono text-xs text-dim">{c.source}</td>
                   {flags && onFlagChange && (
@@ -280,7 +280,7 @@ export function ReportBody({
                 <ResultPill r={shownResult(c)} />
               </div>
               <p className="mt-1.5 font-mono text-xs text-dim">
-                {c.result === 'unsure' && c.confidence === 0 ? 'No confidence: not applicable' : `Confidence ${Math.round(c.confidence * 100)}%`} · {c.source}
+                {noConfidence(c) ? 'Nothing to judge on this page' : `Confidence ${Math.round(c.confidence * 100)}%`} · {c.source}
               </p>
               <p className="mt-2 text-[14px] leading-normal text-[#bdbdbd]">{c.evidence}</p>
               {flags && onFlagChange && (
@@ -408,12 +408,17 @@ function FixCard({ f, i }: { f: FixRow; i: number }) {
   );
 }
 
-function ResultPill({ r }: { r: 'pass' | 'fail' | 'unsure' }) {
-  const cls = { pass: 'bg-pass/[.12] text-pass', fail: 'bg-fail/[.12] text-fail', unsure: 'border border-dashed border-[#6a6a6a] text-[#c8c8c8]' }[r];
+function ResultPill({ r }: { r: ShownResult }) {
+  const cls = {
+    pass: 'bg-pass/[.12] text-pass',
+    fail: 'bg-fail/[.12] text-fail',
+    unsure: 'border border-dashed border-[#6a6a6a] text-[#c8c8c8]',
+    not_applicable: 'bg-white/[.06] text-[#a3a3a3]',
+  }[r];
   return (
     <span className={`inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-      {r.charAt(0).toUpperCase() + r.slice(1)}
+      {RESULT_LABEL[r]}
     </span>
   );
 }

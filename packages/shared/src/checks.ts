@@ -116,12 +116,14 @@ export function checkById(id: CheckId): CheckDefinition {
   return c;
 }
 
+/** not_applicable: the check has nothing to judge on this page (e.g. no contact form). It is a
+ * certain answer, not an unsure one: left out of the score, no fix, not counted as the AI being unsure. */
 /** Below this confidence an answer is shown, and scored, as unsure. */
 export const CONFIDENCE_THRESHOLD = 0.7;
 
 export const CheckResult = z.object({
   check_id: CheckId,
-  result: z.enum(['pass', 'fail', 'unsure']),
+  result: z.enum(['pass', 'fail', 'unsure', 'not_applicable']),
   confidence: z.number().min(0).max(1),
   evidence: z.string().max(500),
   evidence_selector: z.string().nullable(),

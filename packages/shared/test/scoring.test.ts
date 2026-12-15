@@ -34,6 +34,13 @@ describe('computeScore', () => {
     expect(s.categories.enquiry.effectiveWeight).toBeCloseTo(0.4 / 0.85, 5);
   });
 
+  it('leaves not-applicable checks out of the score', () => {
+    const checks = allPass.map((c) => (c.check_id === 'short_contact_form' ? { ...c, result: 'not_applicable' as const, confidence: 1 } : c.check_id === 'booking_first_screen' ? r(c.check_id, 'fail') : c));
+    const withNa = computeScore({ checks }).categories.enquiry.score;
+    const without = computeScore({ checks: checks.filter((c) => c.check_id !== 'short_contact_form') }).categories.enquiry.score;
+    expect(withNa).toBe(without);
+  });
+
   it('leaves unsure checks out instead of counting them as fails', () => {
     const checks = allPass.map((c) => (c.check_id === 'single_primary_cta' ? r(c.check_id, 'unsure') : c.check_id === 'booking_first_screen' ? r(c.check_id, 'fail') : c));
     // enquiry: pass, fail, pass (unsure dropped) = 66.7

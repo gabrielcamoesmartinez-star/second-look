@@ -193,8 +193,9 @@ export async function runAudit(auditId: string, deps: PipelineDeps): Promise<Pip
     log.warn('checklist AI not used', { code: checklistError.code, detail: checklistError.detail });
     await store.updateStep(auditId, 'checklist_ai', { status: 'failed', error_code: checklistError.code, detail: checklistError.detail });
   } else {
-    const decided = checks.filter((c) => c.result !== 'unsure').length;
-    await store.updateStep(auditId, 'checklist_ai', { status: 'done', detail: `${checks.length} checks · ${decided} decided · ${checks.length - decided} unsure` });
+    const unsure = checks.filter((c) => c.result === 'unsure').length;
+    const na = checks.filter((c) => c.result === 'not_applicable').length;
+    await store.updateStep(auditId, 'checklist_ai', { status: 'done', detail: `${checks.length} checks · ${checks.length - unsure - na} decided · ${unsure} unsure${na ? ` · ${na} n/a` : ''}` });
   }
 
   /* ---------- score + fixes (no AI) ---------- */

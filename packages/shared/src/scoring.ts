@@ -34,10 +34,10 @@ export interface ScoreOutput {
   missing: ScoreCategory[];
 }
 
-/** Pass = 100, fail = 0. Unsure answers are left out rather than guessed. */
+/** Pass = 100, fail = 0. Unsure and not-applicable answers are left out rather than guessed. */
 function checkCategoryScore(checks: CheckResult[], category: 'enquiry' | 'local_visibility', extra: number[] = []): number | null {
   const ids = new Set(CHECKS.filter((c) => c.category === category).map((c) => c.id));
-  const decided = checks.filter((c) => ids.has(c.check_id) && c.result !== 'unsure').map((c) => (c.result === 'pass' ? 100 : 0));
+  const decided = checks.filter((c) => ids.has(c.check_id) && (c.result === 'pass' || c.result === 'fail')).map((c) => (c.result === 'pass' ? 100 : 0));
   const all = [...decided, ...extra];
   return all.length === 0 ? null : all.reduce((a, b) => a + b, 0) / all.length;
 }
@@ -50,8 +50,8 @@ export function computeScore(input: ScoreInputs): ScoreOutput {
     performance: { score: input.performance ?? null, reason: input.performance === undefined ? 'Google PageSpeed did not return a performance score.' : undefined },
     accessibility: { score: input.accessibility ?? null, reason: input.accessibility === undefined ? 'Google PageSpeed did not return an accessibility score.' : undefined },
   };
-  if (raw.enquiry.score === null) raw.enquiry.reason = 'Every enquiry check was unsure.';
-  if (raw.local_visibility.score === null) raw.local_visibility.reason = 'Every local visibility check was unsure.';
+  if (raw.enquiry.score === null) raw.enquiry.reason = 'Every enquiry check was unsure or did not apply.';
+  if (raw.local_visibility.score === null) raw.local_visibility.reason = 'Every local visibility check was unsure or did not apply.';
 
   const present = (Object.keys(CATEGORY_WEIGHTS) as ScoreCategory[]).filter((k) => raw[k].score !== null);
   const totalWeight = present.reduce((s, k) => s + CATEGORY_WEIGHTS[k], 0);

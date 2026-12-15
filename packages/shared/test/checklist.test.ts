@@ -82,10 +82,10 @@ describe('rule checks', () => {
     expect(f.results.local_business_schema?.result).toBe('fail');
   });
 
-  it('no form at all is not applicable (unsure, no fix), not a fail', () => {
+  it('no form at all is not applicable (certain, no fix), not a fail or unsure', () => {
     expect(runRuleChecks({ ...goodPage, candidates: [] }).results.short_contact_form).toMatchObject({
-      result: 'unsure',
-      confidence: 0,
+      result: 'not_applicable',
+      confidence: 1,
       evidence: 'No contact form on the page, so this check does not apply.',
     });
   });

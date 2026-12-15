@@ -7,7 +7,7 @@ import { hasStoredSession } from '../lib/env.ts';
 import { EXAMPLE_SHARE_TOKEN } from '../lib/example.ts';
 import { siteLabel } from '../lib/home.ts';
 import { prefersReducedMotion, useReveal } from '../lib/motion.ts';
-import { byCheckOrder, checkName, EFFORT_WORDS, shownResult } from '../lib/report.ts';
+import { byCheckOrder, checkName, EFFORT_WORDS, noConfidence, RESULT_LABEL, RESULT_SHORT, shownResult } from '../lib/report.ts';
 import { STEP_PLANS } from '../lib/running.ts';
 import { typingFrame, type TypingScript } from '../lib/typing.ts';
 
@@ -255,6 +255,7 @@ const RESULT_STYLE = {
   pass: 'bg-pass/[.12] text-pass',
   fail: 'bg-fail/[.14] text-fail',
   unsure: 'border border-dashed border-dim text-[#D8D8D8]',
+  not_applicable: 'bg-white/[.06] text-muted',
 } as const;
 const IMPACT_STYLE: Record<string, string> = {
   high: 'bg-fail/[.14] text-fail',
@@ -266,7 +267,7 @@ const IMPACT_STYLE: Record<string, string> = {
 function markedChecks(checks: CheckResultRow[]): Map<string, { n: number; result: 'pass' | 'fail'; box: NonNullable<CheckResultRow['box']> }> {
   const seen = new Set<string>();
   const rows = [...checks]
-    .filter((c) => c.box && shownResult(c) !== 'unsure')
+    .filter((c) => c.box && (shownResult(c) === 'pass' || shownResult(c) === 'fail'))
     .sort((a, b) => (shownResult(a) === 'fail' ? 0 : 1) - (shownResult(b) === 'fail' ? 0 : 1) || byCheckOrder(a, b))
     .filter((c) => {
       const k = JSON.stringify(c.box);
@@ -340,8 +341,8 @@ function ChecklistList({ checks, marks }: { checks: CheckResultRow[] | null; mar
                 {marks.get(c.id) && <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-white text-[11.5px] font-bold text-black">{marks.get(c.id)!.n}</span>}
               </span>
               <span className="flex-grow text-[13.5px]">{checkName(c.check_id)}</span>
-              <span className={`w-[58px] flex-none rounded px-2 py-0.5 text-center text-[11px] font-semibold ${RESULT_STYLE[r]}`}>{cap(r)}</span>
-              <span className="w-9 flex-none text-right font-mono text-[12px] text-muted">{r === 'unsure' && c.confidence === 0 ? '—' : `${Math.round(c.confidence * 100)}%`}</span>
+              <span className={`w-[58px] flex-none rounded px-2 py-0.5 text-center text-[11px] font-semibold ${RESULT_STYLE[r]}`} title={RESULT_LABEL[r]}>{RESULT_SHORT[r]}</span>
+              <span className="w-9 flex-none text-right font-mono text-[12px] text-muted">{noConfidence(c) ? '—' : `${Math.round(c.confidence * 100)}%`}</span>
             </li>
           );
         })}

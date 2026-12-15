@@ -195,7 +195,7 @@ export const CheckResultRow = z.object({
   id: z.string().uuid(),
   audit_id: z.string().uuid(),
   check_id: z.string(),
-  result: z.enum(['pass', 'fail', 'unsure']),
+  result: z.enum(['pass', 'fail', 'unsure', 'not_applicable']),
   confidence: z.coerce.number(),
   evidence: z.string(),
   evidence_selector: z.string().nullable(),

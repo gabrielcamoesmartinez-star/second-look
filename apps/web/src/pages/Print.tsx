@@ -24,6 +24,7 @@ const RESULT = {
   pass: { label: 'Pass', color: '#1F7A3D' },
   fail: { label: 'Fail', color: '#B3361B' },
   unsure: { label: 'Unsure', color: '#8A5A00' },
+  not_applicable: { label: 'N/A', color: '#6B6B66' },
 } as const;
 
 export function Print() {

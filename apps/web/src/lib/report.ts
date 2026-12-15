@@ -2,9 +2,21 @@ import { CheckId, CONFIDENCE_THRESHOLD, checkById, type CheckResultRow, type Pag
 
 export const EFFORT_WORDS: Record<number, string> = { 1: 'Minutes', 2: 'An hour or two', 3: 'Half a day', 4: 'A few days', 5: 'A project' };
 
-/** What a check shows as: fail / pass, or unsure when the answer is below the confidence threshold. */
-export function shownResult(c: Pick<CheckResultRow, 'result' | 'confidence'>): 'pass' | 'fail' | 'unsure' {
-  return c.result !== 'unsure' && c.confidence < CONFIDENCE_THRESHOLD ? 'unsure' : c.result;
+export type ShownResult = 'pass' | 'fail' | 'unsure' | 'not_applicable';
+
+/** What a check shows as: fail / pass, unsure when the answer is below the confidence threshold,
+ *  or not applicable when the page has nothing for the check to judge. */
+export function shownResult(c: Pick<CheckResultRow, 'result' | 'confidence'>): ShownResult {
+  return (c.result === 'pass' || c.result === 'fail') && c.confidence < CONFIDENCE_THRESHOLD ? 'unsure' : c.result;
+}
+
+export const RESULT_LABEL: Record<ShownResult, string> = { pass: 'Pass', fail: 'Fail', unsure: 'Unsure', not_applicable: "Doesn't apply" };
+/** For tight spaces (the landing sample's narrow pill). */
+export const RESULT_SHORT: Record<ShownResult, string> = { ...RESULT_LABEL, not_applicable: 'N/A' };
+
+/** No confidence to show: the check had nothing to judge (older audits stored that as unsure at 0%). */
+export function noConfidence(c: Pick<CheckResultRow, 'result' | 'confidence'>): boolean {
+  return c.result === 'not_applicable' || (c.result === 'unsure' && c.confidence === 0);
 }
 
 const ORDER = CheckId.options;
@@ -51,8 +63,9 @@ export function categoryNote(cat: ScoreCategory, checks: CheckResultRow[], cats:
     const shown = checks.map(shownResult);
     const fail = shown.filter((r) => r === 'fail').length;
     const unsure = shown.filter((r) => r === 'unsure').length;
+    const na = shown.filter((r) => r === 'not_applicable').length;
     if (checks.length === 0) return 'Checklist not run';
-    return `${fail} of ${checks.length} checks failed${unsure ? ` · ${unsure} unsure` : ''}`;
+    return `${fail} of ${checks.length - na} checks failed${unsure ? ` · ${unsure} unsure` : ''}${na ? ` · ${na} didn't apply` : ''}`;
   }
   if (cat === 'local_visibility') {
     const missing = (cats.seo?.checks ?? []).filter((c) => c.result === 'fail').map((c) => SEO_SHORT[c.id] ?? c.label.toLowerCase());
