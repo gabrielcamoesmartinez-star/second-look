@@ -1,4 +1,4 @@
-import { StepName } from '@second-look/shared';
+import { CONFIDENCE_THRESHOLD, StepName } from '@second-look/shared';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { adminStats, type AdminStats as Stats } from '../lib/api.ts';
@@ -305,7 +305,7 @@ function AiByCheck({ ai }: { ai: Stats['ai'] }) {
           );
         })}
       </ul>
-      <p className="mt-3 text-[12.5px] text-muted">Unsure = the answer was below 70% confidence, or the check didn’t apply (no contact form, for example). Flags are answers users marked as wrong.</p>
+      <p className="mt-3 text-[12.5px] text-muted">Unsure = the answer was below {Math.round(CONFIDENCE_THRESHOLD * 100)}% confidence. Checks that didn’t apply (no contact form, for example) aren’t counted. Flags are answers users marked as wrong.</p>
     </>
   );
 }
