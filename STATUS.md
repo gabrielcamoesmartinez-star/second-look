@@ -143,7 +143,8 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 - README rewritten as the case study (15 Dec): problem, architecture diagram (Mermaid), job queue, rules + AI and why no coordinates, eval results (labelled as measured against unreviewed draft labels), cost per audit (production: $0.047 AI over 24 finished audits, about $0.002 each), security, known limits, what's next, live URL, local setup, tests, deploying. Every claim checked against the code and the live database.
 - Fresh-clone check in the sandbox (15 Dec): clone → `pnpm install` → `.env` from `.env.example` → typecheck, unit (130 + 28 + evals) and function tests pass → `pnpm dev` serves the web app on :5173 and starts the worker. Two bugs found and fixed: `pnpm dev` ran nothing (the `./apps/*` filter was expanded by the shell; now quoted), and the worker refused to start when optional lines from `.env.example` were left empty (`ANTHROPIC_API_KEY=`, `SENTRY_DSN=`; empty now means not set, tested in apps/worker/test/env.test.ts).
 - Not yet checked: `supabase start` and a full local audit. The sandbox can't pull Docker images, so that part needs a machine with Docker.
-- Still to do: the 60-second demo GIF.
+- Demo GIF (15 Dec, approved by Gabriel): docs/demo.gif, 41 s, one real audit of reidacanalizacao.pt (score 94) on the live site, built from browser screenshots with crossfades. Shown at the top of the README.
+- Still to do: the full local run with Docker on Gabriel's Mac (`supabase start` → a local audit), following the README alone.
 
 ## Stage 5 — landing and launch · DONE (15 Dec)
 - packages/shared/src/claims.ts: checksCount (from the check library, unit-tested), freeTierLine (from the quota default, tested), evidencePerAnswer, medianDurationSeconds hidden (measured 14 Dec: 15 completed audits, median 37.3 s; shown from 20).

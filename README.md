@@ -4,6 +4,10 @@
 
 Live: **https://second-look-pink.vercel.app** · Built by Gabriel Martinez for GC Studio.
 
+![Second Look demo: a real audit of a Lisbon plumber's website, from the landing page to the finished report](docs/demo.gif)
+
+*A real audit, recorded on the live site on 15 Dec 2026 (41 s, screenshots with crossfades).*
+
 ---
 
 ## The problem
