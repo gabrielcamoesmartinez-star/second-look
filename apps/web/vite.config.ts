@@ -1,6 +1,16 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite';
 
+/** Writes /version.txt (the deployed commit), so CI can wait until a push is actually live. */
+function versionFile(sha: string): Plugin {
+  return {
+    name: 'version-file',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.txt', source: `${sha || 'dev'}\n` });
+    },
+  };
+}
+
 /** Same routing as vercel.json in dev and preview: `/` is the landing page, other pages are the app. */
 function appHtmlFallback(): Plugin {
   const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
@@ -22,7 +32,7 @@ function appHtmlFallback(): Plugin {
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, '../../', ''), ...process.env };
   return {
-    plugins: [react(), appHtmlFallback()],
+    plugins: [react(), appHtmlFallback(), versionFile((env['VERCEL_GIT_COMMIT_SHA'] ?? '').slice(0, 7))],
     envPrefix: '__NEVER__',
     define: {
       __SUPABASE_URL__: JSON.stringify(env['SUPABASE_URL'] ?? ''),

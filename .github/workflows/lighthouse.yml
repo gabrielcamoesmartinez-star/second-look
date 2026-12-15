@@ -1,26 +1,37 @@
 name: Lighthouse
-# Runs against each live Vercel deployment (the real site, real data), mobile, 3 runs per page,
-# and fails if the median of any category drops below 90. The report links are in the job log.
+# After each push to main: waits until the live site serves that commit (it publishes
+# /version.txt), then runs Lighthouse on mobile, 3 runs per page, and fails if the median of any
+# category is under 90. The report links are in the job log.
 on:
-  deployment_status:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      url:
-        description: Site to test
-        default: https://second-look-pink.vercel.app
+
+concurrency:
+  group: lighthouse
+  cancel-in-progress: true
 
 jobs:
   lighthouse:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    env:
+      SITE: https://second-look-pink.vercel.app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - name: Wait for this commit to be live
+        if: github.event_name == 'push'
+        run: |
+          want="${GITHUB_SHA::7}"
+          for i in $(seq 1 60); do
+            live="$(curl -fsS "$SITE/version.txt?$i" | tr -d '[:space:]' || true)"
+            if [ "$live" = "$want" ]; then echo "live: $live"; exit 0; fi
+            echo "waiting for $want (live: ${live:-none})"; sleep 10
+          done
+          echo "Vercel didn't serve $want within 10 minutes"; exit 1
       - name: Lighthouse CI
-        env:
-          SITE: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || 'https://second-look-pink.vercel.app' }}
         run: |
           npx -y @lhci/cli@0.15.x autorun \
             --collect.url="$SITE/" \
