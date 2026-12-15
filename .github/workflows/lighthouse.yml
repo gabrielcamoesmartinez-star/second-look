@@ -1,0 +1,29 @@
+name: Lighthouse
+# Runs against each live Vercel deployment (the real site, real data), mobile, 3 runs per page,
+# and fails if the median of any category drops below 90. The report links are in the job log.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site to test
+        default: https://second-look-pink.vercel.app
+
+jobs:
+  lighthouse:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Lighthouse CI
+        env:
+          SITE: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || 'https://second-look-pink.vercel.app' }}
+        run: |
+          npx -y @lhci/cli@0.15.x autorun \
+            --collect.url="$SITE/" \
+            --collect.url="$SITE/login" \
+            --collect.url="$SITE/privacy" \
+            --collect.url="$SITE/bot"

@@ -179,6 +179,16 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
+/* Movement without fading, for the text that is the page's largest paint: it is visible from
+   the first frame (opacity never starts at 0), so it doesn't delay LCP. */
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes rise {
+  from { transform: translateY(10px); }
+  to { transform: none; }
+}
 .fade-in {
   animation: fade-in 0.7s ease both;
   animation-delay: var(--d, 0ms);

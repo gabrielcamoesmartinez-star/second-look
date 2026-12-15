@@ -1,3 +1,4 @@
+import './lib/zod-config.ts';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router';
@@ -6,10 +7,10 @@ import { AuthProvider, RequireAuth } from './lib/auth.tsx';
 import { QuotaProvider } from './lib/quota.tsx';
 import { startErrorReporting } from './lib/sentry.ts';
 import { isConfigured } from './lib/supabase.ts';
-import { AuthCallback } from './pages/AuthCallback.tsx';
-import { Audits } from './pages/Audits.tsx';
 import { Landing } from './pages/Landing.tsx';
-import { Login } from './pages/Login.tsx';
+const Audits = lazy(() => import('./pages/Audits.tsx').then((m) => ({ default: m.Audits })));
+const Login = lazy(() => import('./pages/Login.tsx').then((m) => ({ default: m.Login })));
+const AuthCallback = lazy(() => import('./pages/AuthCallback.tsx').then((m) => ({ default: m.AuthCallback })));
 const Report = lazy(() => import('./pages/Report.tsx').then((m) => ({ default: m.Report })));
 const Running = lazy(() => import('./pages/Running.tsx').then((m) => ({ default: m.Running })));
 const Shared = lazy(() => import('./pages/Shared.tsx').then((m) => ({ default: m.Shared })));

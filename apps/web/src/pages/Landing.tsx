@@ -1,10 +1,9 @@
 import { CHECKS, CLAIMS, CONFIDENCE_THRESHOLD, MOBILE_VIEWPORT, type CheckResultRow, type SharedReportResponse } from '@second-look/shared';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import { Wordmark } from '../components/Logo.tsx';
-import { Gauge } from '../components/ReportBody.tsx';
-import { getSharedReport } from '../lib/api.ts';
-import { useAuth } from '../lib/auth.tsx';
+import { Gauge } from '../components/Gauge.tsx';
+import { getSharedReport } from '../lib/shared-report.ts';
+import { hasStoredSession } from '../lib/env.ts';
 import { EXAMPLE_SHARE_TOKEN } from '../lib/example.ts';
 import { siteLabel } from '../lib/home.ts';
 import { prefersReducedMotion, useReveal } from '../lib/motion.ts';
@@ -18,7 +17,9 @@ const SAMPLE_HREF = `/r/${EXAMPLE_SHARE_TOKEN}`;
 
 /** `/`: the public landing page. Every number on it comes from CLAIMS or from the saved sample audit. */
 export function Landing() {
-  const { session } = useAuth();
+  // The landing page is its own light entry (no Supabase client), so it only reads whether a
+  // sign-in is stored. Links are plain <a>: the app loads on the page they open.
+  const [session] = useState(hasStoredSession);
   const [sample, setSample] = useState<Sample | null | 'none'>(null);
 
   useEffect(() => {
@@ -49,17 +50,17 @@ export function Landing() {
         </div>
 
         <header className="relative z-[2] mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto] items-center gap-4 px-5 pb-2.5 pt-5 sm:px-10 lg:grid-cols-[1fr_auto_1fr]">
-          <Link to="/" aria-label="Second Look, home" className="justify-self-start rounded-md">
+          <a href="/" aria-label="Second Look, home" className="justify-self-start rounded-md">
             <Wordmark />
-          </Link>
+          </a>
           <nav aria-label="Primary" className="hidden gap-2 lg:flex">
             <a href="#how" className="chrome-pill">How it works</a>
             <a href="#checks" className="chrome-pill">What it checks</a>
             <a href="#sample" className="chrome-pill">Sample report</a>
           </nav>
-          <Link to={cta.to} className="btn-solid h-10 justify-self-end px-4 text-[13.5px]">
+          <a href={cta.to} className="btn-solid h-10 justify-self-end px-4 text-[13.5px]">
             {session ? 'Your audits' : cta.label}
-          </Link>
+          </a>
         </header>
 
         <main id="main" tabIndex={-1} className="relative z-[1] flex flex-grow items-end justify-center px-5 pb-16 pt-10 outline-none sm:px-6 sm:pb-[72px]">
@@ -68,20 +69,20 @@ export function Landing() {
               <Spark />
               AI website audit · by GC Studio
             </span>
-            <h1 className="fade-up m-0 text-[clamp(34px,5vw,64px)] font-medium leading-[1.08] tracking-[-.045em] [--d:80ms]">
+            <h1 className="rise m-0 text-[clamp(34px,5vw,64px)] font-medium leading-[1.08] tracking-[-.045em] [--d:80ms]">
               See why your website
               <br className="hidden sm:block" /> loses <em className="serif-i unblur text-[1.08em] text-muted">enquiries</em>.
             </h1>
-            <p className="fade-up mt-5 max-w-[540px] text-[16px] text-muted [--d:160ms]">
+            <p className="rise mt-5 max-w-[540px] text-[16px] text-muted [--d:80ms]">
               Paste a local business website. See what a customer sees on their phone, what stops them getting in touch, and the fixes ranked by impact, with evidence behind every answer.
             </p>
 
             <TypingBox site={site ?? 'canalizadordelisboa.pt'} />
 
             <div className="fade-up mt-[26px] flex w-full flex-col justify-center gap-2.5 [--d:320ms] min-[560px]:w-auto min-[560px]:flex-row">
-              <Link to={cta.to} className="btn-solid h-11 px-5 text-[14px]">
+              <a href={cta.to} className="btn-solid h-11 px-5 text-[14px]">
                 {cta.label}
-              </Link>
+              </a>
               <a href="#sample" className="btn-ghost h-11 px-5 text-[14px]">
                 See the sample report
               </a>
@@ -103,19 +104,14 @@ export function Landing() {
         <div className="mx-auto flex max-w-[1120px] flex-col gap-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-2.5">
-              <span className="eyebrow">
-                Sample report{site ? ` · ${site}` : ''}
-                {sample && sample !== 'none' ? ` · a real audit, ${fmtDate(sample.report.audit.created_at)}` : ''}
-              </span>
+              <span className="eyebrow">Sample report · a real audit</span>
               <h2 id="sample-h" className="m-0 text-[30px] font-medium leading-[1.1] tracking-[-.04em] sm:text-[40px]">
                 One score. The fixes that <em className="serif-i text-muted">matter</em>.
               </h2>
             </div>
-            {sample && sample !== 'none' && (
-              <Link to={SAMPLE_HREF} className="btn-ghost h-10 px-4 text-[13.5px]">
-                Open the full report
-              </Link>
-            )}
+            <a href={SAMPLE_HREF} className="btn-ghost h-10 px-4 text-[13.5px]">
+              Open the full report
+            </a>
           </div>
           <SampleBody sample={sample} />
         </div>
@@ -173,9 +169,9 @@ export function Landing() {
         <h2 id="cta-h" className="m-0 text-[34px] font-medium leading-[1.1] tracking-[-.045em] sm:text-[48px]">
           Take a second look at your site.
         </h2>
-        <Link to={cta.to} className="btn-solid h-12 px-6 text-[15px]">
+        <a href={cta.to} className="btn-solid h-12 px-6 text-[15px]">
           {cta.label}
-        </Link>
+        </a>
         <p className="font-mono text-[12px] tracking-[.04em] text-dim">{CLAIMS.freeTierLine}</p>
         <footer className="mt-16 flex w-full max-w-[1120px] flex-col items-center justify-between gap-5 border-t border-white/[.08] pt-8 sm:flex-row">
           <span className="flex items-center gap-3">
@@ -183,9 +179,9 @@ export function Landing() {
             <span className="border-l border-white/15 pl-3 font-mono text-[11px] tracking-[.06em] text-dim">BY GC STUDIO</span>
           </span>
           <nav aria-label="Legal" className="flex gap-5 text-[13.5px]">
-            <Link to="/privacy" className="text-muted hover:text-white">Privacy</Link>
-            <Link to="/terms" className="text-muted hover:text-white">Terms</Link>
-            <Link to="/bot" className="text-muted hover:text-white">Our crawler</Link>
+            <a href="/privacy" className="text-muted hover:text-white">Privacy</a>
+            <a href="/terms" className="text-muted hover:text-white">Terms</a>
+            <a href="/bot" className="text-muted hover:text-white">Our crawler</a>
           </nav>
         </footer>
       </section>
@@ -193,37 +189,46 @@ export function Landing() {
   );
 }
 
+/**
+ * The sample report. While it loads, the same layout is drawn with placeholders (check names are
+ * known in advance), so nothing below moves when the real data arrives.
+ */
 function SampleBody({ sample }: { sample: Sample | null | 'none' }) {
   if (sample === 'none') {
     return <p className="rounded-[20px] border border-white/10 p-8 text-muted">The sample report couldn’t be loaded right now.</p>;
   }
-  if (!sample) {
-    return <div aria-busy="true" aria-label="Loading the sample report" className="h-[620px] animate-pulse rounded-[20px] border border-white/10 bg-white/[.02] motion-reduce:animate-none" />;
-  }
-  const { audit, checks, fixes } = sample.report;
-  const site = siteLabel(audit.input_url);
-  const marks = markedChecks(checks);
-  const breakdown = audit.category_scores?.breakdown;
-  const top = fixes.slice(0, 3);
+  const r = sample?.report ?? null;
+  const site = r ? siteLabel(r.audit.input_url) : null;
+  const marks = r ? markedChecks(r.checks) : new Map<string, never>();
+  const top = r ? r.fixes.slice(0, 3) : null;
 
   return (
-    <div className="grid gap-4 rounded-[20px] border border-white/10 bg-[#070707] p-3 sm:p-4 lg:grid-cols-[1fr_340px]">
+    <div aria-busy={!r} className="grid gap-4 rounded-[20px] border border-white/10 bg-[#070707] p-3 sm:p-4 lg:grid-cols-[1fr_340px]">
       <figure className="m-0 flex flex-col items-center gap-7 rounded-[14px] border border-white/10 bg-[#0E0E10] p-5 sm:flex-row sm:items-start sm:p-7" style={{ backgroundImage: 'radial-gradient(60% 60% at 30% 50%, rgba(255,155,128,.07), transparent 70%)' }}>
-        {sample.screenshotUrl && <AnnotatedPhone shot={sample.screenshotUrl} site={site} marks={marks} />}
+        <AnnotatedPhone shot={sample?.screenshotUrl ?? null} site={site ?? 'the sample site'} marks={marks} />
         <figcaption className="flex w-full min-w-0 flex-1 flex-col gap-3.5">
-          <ChecklistList checks={checks} marks={marks} />
+          <ChecklistList checks={r?.checks ?? null} marks={marks} />
           <p className="text-[13.5px] text-muted">Every answer comes with what the AI saw, so you can check it with your own eyes.</p>
+          <p className="font-mono text-[11.5px] text-dim">{r ? `${site} · audited ${fmtDate(r.audit.created_at)}` : '\u00a0'}</p>
         </figcaption>
       </figure>
 
       <div className="flex min-w-0 flex-col gap-4">
-        <Gauge score={audit.score === null ? null : Math.round(audit.score)} history={null} weights={breakdown} />
+        <Gauge score={r?.audit.score == null ? null : Math.round(r.audit.score)} history={null} weights={r?.audit.category_scores?.breakdown} />
         <div className="flex flex-col gap-3 rounded-[14px] border border-white/10 bg-[#0E0E10] p-5">
           <div className="flex justify-between font-mono text-[11px] tracking-[.06em]">
-            <span className="text-[#D8D8D8]">{top.length === 1 ? 'THE FIX' : 'TOP FIXES'}</span>
+            <span className="text-[#D8D8D8]">{top && top.length !== 1 ? 'TOP FIXES' : 'THE FIX'}</span>
             <span className="text-dim">BY IMPACT</span>
           </div>
-          {top.length === 0 ? (
+          {top === null ? (
+            <div className="flex gap-3">
+              <span className="h-4 w-5 rounded bg-white/[.06]" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <span className="h-[21px] w-4/5 rounded bg-white/[.06]" />
+                <span className="h-[20px] w-1/2 rounded bg-white/[.06]" />
+              </div>
+            </div>
+          ) : top.length === 0 ? (
             <p className="text-[14px] text-muted">Nothing to fix from these checks.</p>
           ) : (
             <ol className="flex flex-col gap-2.5">
@@ -273,16 +278,19 @@ function markedChecks(checks: CheckResultRow[]): Map<string, { n: number; result
   return new Map(rows.map((c, i) => [c.id, { n: i + 1, result: shownResult(c) as 'pass' | 'fail', box: c.box! }]));
 }
 
-function AnnotatedPhone({ shot, site, marks }: { shot: string; site: string; marks: ReturnType<typeof markedChecks> }) {
+function AnnotatedPhone({ shot, site, marks }: { shot: string | null; site: string; marks: ReturnType<typeof markedChecks> }) {
   const list = [...marks.entries()];
+  // The screenshot is a few hundred KB, so it only loads once the section scrolls into view.
+  const [ref, near] = useReveal<HTMLDivElement>();
   return (
     <div
+      ref={ref}
       role="img"
       aria-label={`First mobile screen of ${site}, with ${list.length} ${list.length === 1 ? 'answer' : 'answers'} marked`}
       className="relative w-[260px] flex-none overflow-hidden rounded-[34px] border-[6px] border-[#2A2A2E] bg-[#111] shadow-[0_30px_80px_rgba(0,0,0,.6)]"
       style={{ aspectRatio: `${MOBILE_VIEWPORT.width} / ${MOBILE_VIEWPORT.height}` }}
     >
-      <img src={shot} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
+      {near && shot && <img src={shot} alt="" decoding="async" className="fade-in absolute inset-0 h-full w-full object-cover object-top" />}
       {list.map(([id, m]) => (
         <span key={id}>
           <span
@@ -301,7 +309,24 @@ function AnnotatedPhone({ shot, site, marks }: { shot: string; site: string; mar
   );
 }
 
-function ChecklistList({ checks, marks }: { checks: CheckResultRow[]; marks: ReturnType<typeof markedChecks> }) {
+function ChecklistList({ checks, marks }: { checks: CheckResultRow[] | null; marks: ReturnType<typeof markedChecks> }) {
+  if (!checks) {
+    return (
+      <>
+        <span className="font-mono text-[11px] tracking-[.06em] text-[#D8D8D8]">WHAT THE AI SAW · {MOBILE_VIEWPORT.width} PX SCREEN</span>
+        <ul className="flex flex-col">
+          {CHECKS.map((c) => (
+            <li key={c.id} className="flex items-center gap-3 border-b border-white/[.06] py-2 last:border-0">
+              <span className="h-[22px] w-[22px] flex-none" />
+              <span className="flex-grow text-[13.5px] text-muted">{c.name}</span>
+              <span className="h-[20px] w-[58px] flex-none rounded bg-white/[.06]" />
+              <span className="h-[18px] w-9 flex-none rounded bg-white/[.04]" />
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  }
   const rows = [...checks].sort(byCheckOrder);
   return (
     <>

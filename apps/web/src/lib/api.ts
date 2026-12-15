@@ -75,19 +75,7 @@ export async function getOwnReport(auditId: string): Promise<ReportData | null> 
 }
 
 /** Public: no sign-in. */
-export async function getSharedReport(token: string): Promise<SharedReportResponse> {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/shared-report`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ token }),
-    });
-    const parsed = SharedReportResponse.safeParse(await res.json().catch(() => null));
-    return parsed.success ? parsed.data : { ok: false, code: 'internal', message: errorCopy('internal').message };
-  } catch {
-    return { ok: false, code: 'internal', message: 'Could not reach the server. Check your connection.' };
-  }
-}
+export { getSharedReport } from './shared-report.ts';
 
 // Derived from the schema so a new column can't be validated but never fetched.
 const AUDIT_COLUMNS = Object.keys(AuditRow.shape).join(',');

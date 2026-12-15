@@ -1,12 +1,28 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite';
+
+/** Same routing as vercel.json in dev and preview: `/` is the landing page, other pages are the app. */
+function appHtmlFallback(): Plugin {
+  const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
+    const url = req.url ?? '/';
+    const path = url.split('?')[0] ?? '/';
+    const isPage = req.headers.accept?.includes('text/html') && path !== '/' && path !== '/index.html' && !path.includes('.') && !path.startsWith('/@') && !path.startsWith('/src/');
+    if (isPage) req.url = '/app.html' + url.slice(path.length);
+    next();
+  };
+  return {
+    name: 'app-html-fallback',
+    configureServer: (s) => void s.middlewares.use(rewrite),
+    configurePreviewServer: (s) => void s.middlewares.use(rewrite),
+  };
+}
 
 // Only these PUBLIC values reach the browser. We deliberately do not use an
 // envPrefix like "SUPABASE_", which would also expose SUPABASE_SERVICE_ROLE_KEY.
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, '../../', ''), ...process.env };
   return {
-    plugins: [react()],
+    plugins: [react(), appHtmlFallback()],
     envPrefix: '__NEVER__',
     define: {
       __SUPABASE_URL__: JSON.stringify(env['SUPABASE_URL'] ?? ''),
@@ -20,6 +36,10 @@ export default defineConfig(({ mode }) => {
       __SENTRY_DSN__: JSON.stringify(env['SENTRY_DSN'] ?? ''),
       __RELEASE__: JSON.stringify((env['VERCEL_GIT_COMMIT_SHA'] ?? '').slice(0, 7)),
     },
-    build: { sourcemap: true },
+    build: {
+      sourcemap: true,
+      // Two pages: index.html is the light landing page (/), app.html is everything else.
+      rollupOptions: { input: { index: 'index.html', app: 'app.html' } },
+    },
   };
 });
