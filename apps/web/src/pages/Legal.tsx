@@ -3,14 +3,11 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AUDITS_PER_USER_PER_DAY, CONTACT_EMAIL } from '../lib/supabase.ts';
 
-const UPDATED = '14 December 2026';
+const UPDATED = '15 December 2026';
 
 function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="mx-auto max-w-[720px] px-5 pb-24 pt-6 sm:px-10 sm:pt-10">
-      <p role="note" className="mb-8 rounded-xl border border-warn/35 bg-warn/[.07] px-4 py-3 text-sm text-warn">
-        Draft. Review before launch. This is not legal advice.
-      </p>
       <p className="eyebrow">Second Look · by GC Studio</p>
       <h1 className="mt-4 text-[32px] font-medium leading-tight tracking-[-.03em] sm:text-[40px]">{title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated {UPDATED}</p>

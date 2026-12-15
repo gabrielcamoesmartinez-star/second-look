@@ -59,7 +59,7 @@ Chromium does **not** send redirect hops of an intercepted response back through
 - Phone and address detection are regex heuristics (PT, UK and US formats).
 - LocalBusiness subtype matching uses a fixed list of schema.org types. Unknown custom types fail the check.
 - Realtime has a 10s polling fallback if the socket drops.
-- The landing page is Stage 5. Until then `/` redirects to `/audits`.
+- The landing page is Stage 5 (done): `/` is the landing page.
 
 ### Next step
 Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output with the retry path, marker boxes from the browser, scoring, the fix library, the summary, the AI budget guard and caching.
@@ -139,13 +139,12 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 - Keyboard-only walkthrough on the live site (14 Dec, 1440px and 522px): skip link, header nav, account menu (Enter opens, Escape closes and returns focus), audits form, site cards, All runs, report section links, "Fix N →" links and every Flag button all reachable with a visible focus ring. Found and fixed: opening a Flag form, "Cancel audit" or "Delete account…" dropped focus to the top of the page. Now focus goes into the form (the note, "Keep running", the DELETE box) and back to the button when it closes; Escape closes the Flag form.
 - Confirmed live 14 Dec: focus fix on Flag, Delete account and Cancel audit (during a real canalizadordelisboa.pt run, score 81). That run's PDF came from the updated worker: 2 pages in the new layout, fonts loaded, "Page X of 2" footer.
 - Stage 4: DONE.
-## Stage 5 — landing page and launch · NOT STARTED
 ## Stage 6 — README and case study · NOT STARTED
 
-## Stage 5 — landing and launch · IN PROGRESS
+## Stage 5 — landing and launch · DONE (15 Dec)
 - packages/shared/src/claims.ts: checksCount (from the check library, unit-tested), freeTierLine (from the quota default, tested), evidencePerAnswer, medianDurationSeconds hidden (measured 14 Dec: 15 completed audits, median 37.3 s; shown from 20).
 - Landing page `/` from the approved mockup (14 Dec): hero with TypingBox (pure timing in lib/typing.ts, reduced-motion test), stats row from CLAIMS, sample report = the pinned real audit of canalizadordelisboa.pt (12 Dec, score 80) loaded from its share link (annotated screenshot, 8 answers, gauge, fix), the 8 checks with their reasons, How it works, closing CTA, footer. Headline changed from the canvas ("judged by people" isn't true while eval labels are unreviewed drafts).
-- /privacy, /terms, /bot drafts with the "Draft. Review before launch." note, built from config (retention, quota, viewport, redirects, timeouts, user agent). Contact address comes from CONTACT_EMAIL (Vercel env); unset shows "[contact address to be added before launch]". 404 page in the app style.
+- /privacy, /terms, /bot (approved by Gabriel 15 Dec; draft note removed), built from config (retention, quota, viewport, redirects, timeouts, user agent). Contact address comes from CONTACT_EMAIL (Vercel env); unset shows "[contact address to be added before launch]". 404 page in the app style.
 - SEO: title and description, canonical, Open Graph and Twitter cards with a 1200×630 og.png (rendered from the brand fonts), SVG favicon, sitemap.xml (/, /privacy, /terms, /bot), robots.txt (app, account, share and auth paths disallowed; sitemap listed), per-route tab titles. Share pages stay noindex. A claims test guards the "8 checks" in og.png and the meta tags. CONTACT_EMAIL set in Vercel (14 Dec).
 - Security headers (apps/web/vercel.json, all paths): CSP (scripts self only; styles self + inline style attributes; images/connect self + the Supabase project incl. wss for Realtime; frame-ancestors 'none'; object-src 'none'; base-uri/form-action self; upgrade-insecure-requests), HSTS 2 years incl. subdomains, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, X-Frame-Options DENY, Permissions-Policy, COOP same-origin. Checked locally under the CSP: landing, privacy, login, audits, account and report load with no violations.
 - Observability: worker logs are structured JSON with audit_id (already). /admin/stats (mockup v2 approved 14 Dec), only for accounts in app_admins (Gabriel's added by hand), checked in the database: admin_stats() raises 'forbidden' for anyone else, anon has no execute, app_admins and worker_status are closed to clients (tests). Shows: audits, success rate, p50/p95, AI spend and AI-unsure share with change on the previous period; today's AI spend against the worker's daily limit; worker online/last seen and queue waiting/running/stuck (worker upserts worker_status every minute); audits per day; per-step average and p95 time with failures and retries; unsure share and flags per check; why audits failed; latest 10 audits. Links to other users' reports open only for their owners (RLS).
