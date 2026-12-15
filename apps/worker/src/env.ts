@@ -18,7 +18,9 @@ const Env = z.object({
 export type Env = z.infer<typeof Env>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const parsed = Env.safeParse(source);
+  // A line left empty in .env (e.g. `ANTHROPIC_API_KEY=`) means "not set", not an empty value.
+  const set = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ''));
+  const parsed = Env.safeParse(set);
   if (!parsed.success) {
     const missing = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
     throw new Error(`Worker configuration invalid or missing: ${missing}. See .env.example.`);

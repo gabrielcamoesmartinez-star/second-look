@@ -139,7 +139,11 @@ Stage 2: the 8-check enquiry checklist (rules + AI), Zod-validated model output 
 - Keyboard-only walkthrough on the live site (14 Dec, 1440px and 522px): skip link, header nav, account menu (Enter opens, Escape closes and returns focus), audits form, site cards, All runs, report section links, "Fix N →" links and every Flag button all reachable with a visible focus ring. Found and fixed: opening a Flag form, "Cancel audit" or "Delete account…" dropped focus to the top of the page. Now focus goes into the form (the note, "Keep running", the DELETE box) and back to the button when it closes; Escape closes the Flag form.
 - Confirmed live 14 Dec: focus fix on Flag, Delete account and Cancel audit (during a real canalizadordelisboa.pt run, score 81). That run's PDF came from the updated worker: 2 pages in the new layout, fonts loaded, "Page X of 2" footer.
 - Stage 4: DONE.
-## Stage 6 — README and case study · NOT STARTED
+## Stage 6 — README and case study · IN PROGRESS
+- README rewritten as the case study (15 Dec): problem, architecture diagram (Mermaid), job queue, rules + AI and why no coordinates, eval results (labelled as measured against unreviewed draft labels), cost per audit (production: $0.047 AI over 24 finished audits, about $0.002 each), security, known limits, what's next, live URL, local setup, tests, deploying. Every claim checked against the code and the live database.
+- Fresh-clone check in the sandbox (15 Dec): clone → `pnpm install` → `.env` from `.env.example` → typecheck, unit (130 + 28 + evals) and function tests pass → `pnpm dev` serves the web app on :5173 and starts the worker. Two bugs found and fixed: `pnpm dev` ran nothing (the `./apps/*` filter was expanded by the shell; now quoted), and the worker refused to start when optional lines from `.env.example` were left empty (`ANTHROPIC_API_KEY=`, `SENTRY_DSN=`; empty now means not set, tested in apps/worker/test/env.test.ts).
+- Not yet checked: `supabase start` and a full local audit. The sandbox can't pull Docker images, so that part needs a machine with Docker.
+- Still to do: the 60-second demo GIF.
 
 ## Stage 5 — landing and launch · DONE (15 Dec)
 - packages/shared/src/claims.ts: checksCount (from the check library, unit-tested), freeTierLine (from the quota default, tested), evidencePerAnswer, medianDurationSeconds hidden (measured 14 Dec: 15 completed audits, median 37.3 s; shown from 20).
